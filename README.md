@@ -23,7 +23,7 @@ Le portfolio est un fichier HTML unique, sans framework ni étape de build. Le s
   * `MeshPhysicalMaterial` en transmission : réfraction réelle, **dispersion chromatique** et légère iridescence, éclairé par un environnement studio procédural (aucune image HDR à charger).
   * Déformation continue par bruit Simplex **dans le vertex shader** (injection `onBeforeCompile`), avec normales recalculées par différences finies : aucune géométrie recalculée côté CPU.
   * Chaque section a sa « pose » (position, échelle, forme, torsion), interpolée au scroll. Le verre réagit au curseur et vibre au clic.
-  * Derrière l'objet, le numéro de section et une grille millimétrée sont tordus par la réfraction.
+  * Derrière l'objet, une grille millimétrée est tordue par la réfraction.
 * **Navigation :**
   * Une section par écran avec **scroll snapping**, menu en haut, compteur et barre de progression.
   * Indicateur « Faites défiler » sur l'accueil, puis bouton « Suivant — … » sur chaque section.
