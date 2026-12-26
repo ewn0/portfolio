@@ -1,785 +1,1302 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ewan Le Neillon — Portfolio Cybersécurité</title>
+  <meta name="description" content="Ewan Le Neillon — Étudiant M1 Cybersécurité, alternance Cloud Security chez Atos / Eviden. SecOps, durcissement, détection, remédiation.">
+  <meta name="theme-color" content="#07050D">
+  <meta property="og:title" content="Ewan Le Neillon — Portfolio Cybersécurité">
+  <meta property="og:description" content="Cloud Security & SecOps — un cloud vivant sous supervision continue.">
+  <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23EFE9F4'%3E%3Cpath d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 6c1.66 0 3 1.34 3 3 0 1.09-.59 2.04-1.46 2.56L15 17H9l1.46-4.44C9.59 12.04 9 11.09 9 10c0-1.66 1.34-3 3-3z'/%3E%3C/svg%3E">
-  <script src="./support.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #07050D;
+      --ink: #EFE9F4;
+      --soft: #CFC6DE;
+      --mute: #9A8FB0;
+      --dim: #5F5675;
+      --line: rgba(216, 213, 222, 0.16);
+      --acc: #7CE7FF;
+      --acc2: #A78BFA;
+      --warn: #FFB86B;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --display: 'Syne', 'Helvetica Neue', Arial, sans-serif;
+      --pad: clamp(18px, 2.6vw, 34px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-snap-type: y mandatory;
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--mono);
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: var(--acc); color: var(--bg); }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ---------- Fond 3D ---------- */
+    #gl {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(60% 50% at 50% 45%, rgba(167, 139, 250, 0.16), transparent 70%),
+        radial-gradient(40% 35% at 62% 58%, rgba(124, 231, 255, 0.08), transparent 70%),
+        var(--bg);
+    }
+    #gl canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+    body.gl-ready #gl canvas { opacity: 1; }
+
+    .veil {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(ellipse at 50% 50%, rgba(7, 5, 13, 0) 0%, rgba(7, 5, 13, 0.25) 55%, rgba(7, 5, 13, 0.8) 100%);
+    }
+
+    .scanlines {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: .5;
+      background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+      mix-blend-mode: overlay;
+    }
+
+    /* ---------- Loader ---------- */
+    #boot {
+      position: fixed; inset: 0; z-index: 50; background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity .8s ease, visibility .8s;
+    }
+    body.loaded #boot { opacity: 0; visibility: hidden; }
+    .boot-box { width: min(440px, 84vw); font-size: 12px; line-height: 1.9; color: var(--mute); letter-spacing: .04em; }
+    .boot-box .ok { color: var(--acc); }
+    .boot-lines div { opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .boot-lines div.on { opacity: 1; transform: none; }
+    .boot-bar { margin-top: 18px; height: 2px; background: rgba(239, 233, 244, .08); overflow: hidden; }
+    .boot-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc2), var(--acc)); box-shadow: 0 0 12px var(--acc); transition: width .3s ease; }
+    .boot-head { display: flex; justify-content: space-between; margin-bottom: 14px; color: var(--ink); letter-spacing: .3em; font-size: 11px; text-transform: uppercase; }
+
+    /* ---------- HUD ---------- */
+    .hud {
+      position: fixed; left: 0; right: 0; z-index: 8; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: var(--pad); font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--mute);
+    }
+    .hud.top { top: 0; padding-top: max(var(--pad), env(safe-area-inset-top)); }
+    .hud.bottom { bottom: 0; align-items: flex-end; padding-bottom: max(var(--pad), env(safe-area-inset-bottom)); }
+    .brand { color: var(--ink); font-weight: 700; display: flex; align-items: center; gap: 12px; }
+    .brand .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 10px var(--acc), 0 0 20px var(--acc); animation: blip 2.4s infinite; }
+    .hud-right { display: flex; gap: 26px; align-items: center; }
+    .hud-sec { color: var(--ink); }
+    .hud-sec b { color: var(--acc); font-weight: 500; }
+    @keyframes blip { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+
+    .status { display: flex; flex-direction: column; gap: 9px; min-width: 200px; }
+    .phase { color: var(--soft); font-weight: 700; transition: color .3s; display: flex; align-items: center; gap: 10px; }
+    .phase::before { content: ''; width: 6px; height: 6px; background: currentColor; box-shadow: 0 0 8px currentColor; }
+    .phase.alert { color: var(--warn); }
+    .phase.fixed { color: var(--acc); }
+    .bar { width: 200px; height: 2px; background: rgba(239, 233, 244, .1); position: relative; }
+    .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--acc2), var(--acc)); box-shadow: 0 0 10px rgba(124, 231, 255, .7); }
+    .bar-ticks { display: flex; justify-content: space-between; width: 200px; margin-top: -4px; }
+    .bar-ticks span { width: 1px; height: 6px; background: rgba(239, 233, 244, .25); }
+
+    .log { width: 300px; font-size: 10px; letter-spacing: .08em; text-transform: none; line-height: 1.75; color: var(--dim); text-align: left; }
+    .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: logIn .4s ease; }
+    .log div:last-child { color: var(--mute); }
+    .log .t { color: var(--dim); margin-right: 8px; }
+    .log .k-ok { color: var(--acc); }
+    .log .k-warn { color: var(--warn); }
+    .log .k-info { color: var(--acc2); }
+    @keyframes logIn { from { opacity: 0; transform: translateX(8px) } to { opacity: 1; transform: none } }
+
+    /* ---------- Navigation latérale ---------- */
+    .nav {
+      position: fixed; right: var(--pad); top: 50%; transform: translateY(-50%); z-index: 9;
+      display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 0; padding: 0;
+    }
+    .nav button {
+      all: unset; cursor: pointer; display: flex; align-items: center; justify-content: flex-end; gap: 14px;
+      padding: 7px 0; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--mute);
+    }
+    .nav button span { opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .25s; white-space: nowrap; }
+    .nav button i { width: 14px; height: 1px; background: rgba(239, 233, 244, .35); transition: width .35s cubic-bezier(.2, .8, .2, 1), background .3s, box-shadow .3s; }
+    .nav button:hover span, .nav button:focus-visible span { opacity: 1; transform: none; }
+    .nav button:hover i { width: 22px; background: var(--ink); }
+    .nav button.on { color: var(--ink); }
+    .nav button.on i { width: 34px; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
+    .nav button:focus-visible { outline: 1px dashed var(--acc); outline-offset: 4px; }
+
+    /* ---------- Indicateur de scroll ---------- */
+    .next {
+      all: unset; position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: max(calc(var(--pad) - 4px), env(safe-area-inset-bottom));
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      font-size: 10px; letter-spacing: .32em; text-transform: uppercase; color: var(--soft);
+      transition: opacity .5s ease; z-index: 9; text-align: center;
+    }
+    .next:focus-visible { outline: 1px dashed var(--acc); outline-offset: 8px; }
+    .next .label { transition: color .3s; white-space: nowrap; }
+    .next:hover .label { color: var(--acc); }
+    .next .big { display: none; flex-direction: column; align-items: center; gap: 14px; }
+    .next.hero .big { display: flex; }
+    .next.hero .small { display: none; }
+    .next .small { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .mouse { width: 26px; height: 42px; border: 1.5px solid rgba(239, 233, 244, .75); border-radius: 14px; position: relative; box-shadow: 0 0 22px rgba(124, 231, 255, .18), inset 0 0 12px rgba(124, 231, 255, .08); }
+    .mouse::before { content: ''; position: absolute; left: 50%; top: 8px; width: 3px; height: 9px; margin-left: -1.5px; border-radius: 2px; background: var(--acc); box-shadow: 0 0 8px var(--acc); animation: wheel 1.9s cubic-bezier(.6, 0, .4, 1) infinite; }
+    @keyframes wheel { 0% { opacity: 0; transform: translateY(-2px) } 25% { opacity: 1 } 80% { opacity: 0; transform: translateY(13px) } 100% { opacity: 0 } }
+    .finger { display: none; width: 22px; height: 40px; position: relative; }
+    .finger::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; border: 1.5px solid rgba(239, 233, 244, .8); box-shadow: 0 0 14px rgba(124, 231, 255, .4); animation: swipe 1.9s cubic-bezier(.6, 0, .4, 1) infinite; }
+    .finger::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 9px; width: 1px; background: linear-gradient(to top, rgba(124, 231, 255, .7), transparent); }
+    @keyframes swipe { 0% { opacity: 0; transform: translateY(4px) } 25% { opacity: 1 } 85% { opacity: 0; transform: translateY(-22px) } 100% { opacity: 0 } }
+    .chev { display: flex; flex-direction: column; align-items: center; height: 22px; }
+    .chev span { width: 9px; height: 9px; border-right: 1.5px solid var(--acc); border-bottom: 1.5px solid var(--acc); transform: rotate(45deg); margin-top: -3px; opacity: 0; animation: chev 1.6s infinite; filter: drop-shadow(0 0 4px var(--acc)); }
+    .chev span:nth-child(2) { animation-delay: .18s; }
+    .chev span:nth-child(3) { animation-delay: .36s; }
+    @keyframes chev { 0% { opacity: 0 } 40% { opacity: 1 } 100% { opacity: 0 } }
+    .next.up .chev { transform: rotate(180deg); }
+    .next.nudge .big { animation: nudge 1.2s ease-in-out infinite; }
+    @keyframes nudge { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+    .next .hint-key { color: var(--dim); font-size: 9px; letter-spacing: .26em; }
+    .next .label.glow { color: var(--ink); text-shadow: 0 0 18px rgba(124, 231, 255, .6); }
+
+    /* ---------- Sections ---------- */
+    .band {
+      position: fixed; inset: 0; z-index: 4; display: flex; align-items: center;
+      padding: 90px 9vw 110px; pointer-events: none; opacity: 0; visibility: hidden; will-change: opacity, transform;
+    }
+    .band.center { justify-content: center; text-align: center; }
+    .band.left { justify-content: flex-start; }
+    .band.right { justify-content: flex-end; }
+    .band .interactive { pointer-events: auto; }
+
+    h1, h2, h3, p, li, .hud, .nav, .next, .kicker {
+      text-shadow: 0 2px 10px rgba(7, 5, 13, .95), 0 1px 3px rgba(7, 5, 13, .9);
+    }
+
+    .kicker { font-size: 11px; letter-spacing: .4em; text-transform: uppercase; color: var(--soft); font-weight: 500; display: inline-flex; align-items: center; gap: 12px; }
+    .kicker::before { content: ''; width: 26px; height: 1px; background: var(--acc); box-shadow: 0 0 8px var(--acc); }
+    .center .kicker::after { content: ''; width: 26px; height: 1px; background: var(--acc); box-shadow: 0 0 8px var(--acc); }
+
+    .hero h1 {
+      font-family: var(--display); font-weight: 800; font-size: clamp(56px, 10.5vw, 150px); line-height: .92; letter-spacing: -.025em;
+      margin: 28px 0 30px; color: var(--ink);
+      text-shadow: 0 0 40px rgba(167, 139, 250, .35), 0 2px 10px rgba(7, 5, 13, .95), 0 4px 60px rgba(7, 5, 13, .95);
+    }
+    .hero h1 .outline { color: transparent; -webkit-text-stroke: 1.5px rgba(239, 233, 244, .9); text-shadow: 0 0 30px rgba(124, 231, 255, .35); }
+    .hero .sub { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--soft); line-height: 2; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
+    .chip { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; padding: 8px 14px; border: 1px solid var(--line); background: rgba(7, 5, 13, .5); color: var(--soft); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .chip.live { border-color: rgba(124, 231, 255, .45); color: var(--ink); display: inline-flex; gap: 9px; align-items: center; }
+    .chip.live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 8px var(--acc); animation: blip 1.6s infinite; }
+
+    h2 { font-family: var(--display); font-weight: 800; font-size: clamp(36px, 4.8vw, 66px); line-height: 1.02; letter-spacing: -.015em; margin: 20px 0 26px; }
+    h2 .grad, h3 .grad { background: linear-gradient(100deg, #FFFFFF 10%, var(--acc) 55%, var(--acc2) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 12px rgba(7, 5, 13, .9)); }
+    p { font-size: 15px; line-height: 1.85; color: var(--soft); margin: 0 0 14px; }
+    p.dim { color: var(--mute); }
+
+    /* Panneaux "HUD" */
+    .panel {
+      position: relative; padding: 34px 34px 30px; max-width: 540px;
+      background: linear-gradient(160deg, rgba(20, 14, 34, .62), rgba(7, 5, 13, .5));
+      border: 1px solid var(--line);
+      backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+      box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+    .panel::before, .panel::after {
+      content: ''; position: absolute; width: 16px; height: 16px; border-color: var(--acc); border-style: solid; filter: drop-shadow(0 0 6px var(--acc));
+    }
+    .panel::before { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+    .panel::after { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+    .panel .scan { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--acc), transparent); opacity: 0; }
+    .band.on .panel .scan { animation: panelScan 1.3s ease-out .1s 1; }
+    @keyframes panelScan { 0% { top: 0; opacity: 0 } 15% { opacity: 1 } 100% { top: 100%; opacity: 0 } }
+
+    .exp-num {
+      position: absolute; top: -0.62em; right: 20px; font-family: var(--display); font-weight: 800; font-size: 96px; line-height: 1;
+      color: transparent; -webkit-text-stroke: 1px rgba(124, 231, 255, .35); pointer-events: none; text-shadow: none; letter-spacing: -.04em;
+    }
+    .meta { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--mute); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .meta .now { color: var(--bg); background: var(--acc); padding: 3px 7px; letter-spacing: .2em; font-weight: 700; text-shadow: none; box-shadow: 0 0 14px rgba(124, 231, 255, .5); }
+    .pager { display: flex; gap: 5px; margin-bottom: 18px; }
+    .pager i { width: 22px; height: 2px; background: rgba(239, 233, 244, .15); }
+    .pager i.on { background: var(--acc); box-shadow: 0 0 8px var(--acc); }
+    h3 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.04; margin: 14px 0 8px; letter-spacing: -.01em; }
+    .org { font-size: 12.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--acc); margin-bottom: 22px; }
+    ul.tasks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.65; color: var(--soft); }
+    ul.tasks li { position: relative; padding-left: 22px; }
+    ul.tasks li::before { content: '›'; position: absolute; left: 2px; top: -1px; color: var(--acc); font-weight: 700; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .tags span { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; padding: 5px 9px; border: 1px solid rgba(167, 139, 250, .35); color: #D9CCFF; background: rgba(167, 139, 250, .07); text-shadow: none; }
+
+    /* Compétences */
+    .skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; text-align: left; }
+    .skill {
+      position: relative; padding: 24px 22px 22px; border: 1px solid var(--line);
+      background: linear-gradient(170deg, rgba(20, 14, 34, .7), rgba(7, 5, 13, .55));
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: border-color .3s, transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .3s;
+      opacity: 0; transform: translateY(18px);
+    }
+    .band.on .skill { opacity: 1; transform: none; transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1), border-color .3s, box-shadow .3s; }
+    .band.on .skill:nth-child(2) { transition-delay: .08s, .08s, 0s, 0s; }
+    .band.on .skill:nth-child(3) { transition-delay: .16s, .16s, 0s, 0s; }
+    .band.on .skill:nth-child(4) { transition-delay: .24s, .24s, 0s, 0s; }
+    .skill:hover { border-color: rgba(124, 231, 255, .55); box-shadow: 0 0 40px -10px rgba(124, 231, 255, .45); }
+    .skill .ix { font-size: 10px; color: var(--acc); letter-spacing: .2em; }
+    .skill .ttl { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--ink); margin: 12px 0 16px; font-weight: 700; }
+    .skill .list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill .list span { font-size: 12px; color: var(--soft); padding: 4px 8px; background: rgba(239, 233, 244, .05); border: 1px solid rgba(239, 233, 244, .08); }
+    .skill svg { position: absolute; top: 20px; right: 18px; width: 20px; height: 20px; stroke: var(--acc2); fill: none; stroke-width: 1.4; opacity: .9; }
+
+    /* Contact */
+    .contact { max-width: 760px; width: 100%; }
+    .contact h2 { font-size: clamp(42px, 6.6vw, 92px); line-height: .98; }
+    form.cf { display: flex; flex-direction: column; gap: 12px; max-width: 460px; margin: 26px auto 24px; }
+    .field { position: relative; }
+    .field input, .field textarea {
+      width: 100%; background: rgba(7, 5, 13, .55); border: 1px solid rgba(216, 213, 222, .24); color: var(--ink);
+      font-family: var(--mono); font-size: 13px; padding: 14px 16px; outline: none; border-radius: 0;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: border-color .25s, box-shadow .25s;
+    }
+    .field textarea { resize: vertical; min-height: 100px; }
+    .field input:focus, .field textarea:focus { border-color: var(--acc); box-shadow: 0 0 0 1px rgba(124, 231, 255, .25), 0 0 30px -8px rgba(124, 231, 255, .5); }
+    .field input::placeholder, .field textarea::placeholder { color: var(--dim); }
+    .btn {
+      all: unset; cursor: pointer; align-self: center; margin-top: 6px; position: relative; overflow: hidden;
+      border: 1px solid rgba(124, 231, 255, .6); color: var(--ink); font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+      padding: 14px 34px; transition: color .3s, box-shadow .3s; background: rgba(124, 231, 255, .06);
+    }
+    .btn::before { content: ''; position: absolute; inset: 0; background: var(--acc); transform: translateX(-101%); transition: transform .45s cubic-bezier(.7, 0, .2, 1); z-index: -1; }
+    .btn:hover, .btn:focus-visible { color: var(--bg); box-shadow: 0 0 34px rgba(124, 231, 255, .5); }
+    .btn:hover::before, .btn:focus-visible::before { transform: none; }
+    .btn[disabled] { opacity: .6; pointer-events: none; }
+    .msg { font-size: 12px; letter-spacing: .08em; min-height: 18px; }
+    .msg.err { color: var(--warn); }
+    .msg.ok { color: var(--acc); }
+    .links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .links a {
+      display: inline-flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+      padding: 11px 18px; border: 1px solid var(--line); background: rgba(7, 5, 13, .5); transition: border-color .25s, color .25s, box-shadow .25s;
+    }
+    .links a:hover, .links a:focus-visible { border-color: var(--acc2); color: #fff; box-shadow: 0 0 26px -6px rgba(167, 139, 250, .7); }
+    .links svg { width: 15px; height: 15px; fill: currentColor; }
+
+    /* Scroll (pistes de snap) */
+    #track { position: relative; z-index: 3; pointer-events: none; }
+    #track section { height: 100vh; height: 100lvh; scroll-snap-align: start; scroll-snap-stop: always; }
+
+    /* Curseur réticule */
+    .reticle { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; width: 34px; height: 34px; margin: -17px 0 0 -17px; opacity: 0; transition: opacity .3s, width .25s, height .25s, margin .25s; }
+    .reticle::before, .reticle::after { content: ''; position: absolute; inset: 0; border: 1px solid rgba(124, 231, 255, .55); }
+    .reticle::before { clip-path: polygon(0 0, 30% 0, 30% 2px, 2px 2px, 2px 30%, 0 30%, 0 0, 70% 0, 100% 0, 100% 30%, calc(100% - 2px) 30%, calc(100% - 2px) 2px, 70% 2px, 70% 0, 0 0, 0 70%, 2px 70%, 2px calc(100% - 2px), 30% calc(100% - 2px), 30% 100%, 0 100%); border: 0; background: rgba(124, 231, 255, .8); }
+    .reticle::after { inset: 50%; width: 3px; height: 3px; margin: -1.5px; border: 0; background: var(--acc); box-shadow: 0 0 8px var(--acc); border-radius: 50%; }
+    .reticle.hover { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
+    @media (pointer: fine) { body.loaded .reticle { opacity: 1; } }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1100px) {
+      .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .log { display: none; }
+    }
+    @media (max-width: 820px) {
+      .band { padding: 78px 7vw 120px; }
+      .band.left, .band.right { justify-content: center; }
+      .panel { padding: 26px 22px 22px; }
+      .exp-num { font-size: 72px; right: 14px; }
+      .hud-right .hud-role { display: none; }
+      .nav { right: 10px; }
+      .nav button span { display: none; }
+      .nav button i { width: 8px; }
+      .nav button.on i { width: 18px; }
+      .status { min-width: 0; }
+      .bar, .bar-ticks { width: 120px; }
+      .hud.bottom .status .phase { font-size: 9.5px; letter-spacing: .16em; }
+      .hud.bottom { justify-content: flex-start; }
+      .next .hint-key { display: none; }
+      p { font-size: 14px; }
+    }
+    @media (max-width: 560px) {
+      .nav { display: none; }
+      .hero h1 { font-size: 17vw; }
+      .kicker { letter-spacing: .26em; }
+      .skills { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .skill { padding: 14px 12px; }
+      .skill svg { display: none; }
+      .skill .ttl { margin: 6px 0 10px; font-size: 10px; letter-spacing: .18em; }
+      .skill .list span { font-size: 10.5px; padding: 3px 6px; }
+      .hud.bottom .status { display: none; }
+      .tags { display: none; }
+      ul.tasks { font-size: 13px; gap: 8px; }
+      .chips .chip:not(.live) { display: none; }
+      form.cf { margin: 18px auto 16px; }
+      .field textarea { min-height: 76px; }
+    }
+    @media (max-height: 700px) and (min-width: 821px) {
+      .skill { padding: 16px; }
+      .contact h2 { font-size: clamp(36px, 5vw, 64px); margin-bottom: 10px; }
+      form.cf { margin: 14px auto 14px; }
+    }
+    @media (hover: none) {
+      .mouse { display: none; }
+      .finger { display: block; }
+      .reticle { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 
 <body>
-  <x-dc>
-    <helmet>
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-      <link
-        href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap"
-        rel="stylesheet">
-      <style>
-        html {
-          scroll-snap-type: y mandatory;
-        }
-
-        html,
-        body {
-          margin: 0;
-          padding: 0;
-          background: #0B0712;
-        }
-
-        body {
-          overscroll-behavior: none;
-        }
-
-        a {
-          color: #EFE9F4;
-          text-decoration: none;
-          border-bottom: 1px solid rgba(239, 233, 244, 0.35);
-          transition: color .2s, border-color .2s;
-        }
-
-        a:hover {
-          color: #FFFFFF;
-          border-color: rgba(255, 255, 255, 0.7);
-        }
-
-        ::selection {
-          background: #EFE9F4;
-          color: #0B0712;
-        }
-
-        @keyframes ewblink {
-
-          0%,
-          100% {
-            opacity: 1;
-          }
-
-          50% {
-            opacity: 0.15;
-          }
-        }
-
-        .snap-point {
-          position: absolute;
-          left: 0;
-          width: 1px;
-          height: 1px;
-          scroll-snap-align: start;
-          pointer-events: none;
-        }
-
-        /* Accessibilité : améliorer le contraste du texte sur fond 3D dynamique */
-        h1, h2, h3, p, li, a, [data-hud], .hud-label {
-          text-shadow: 0 2px 10px rgba(11, 7, 18, 0.95), 0 1px 3px rgba(11, 7, 18, 0.9);
-        }
-      </style>
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
-    </helmet>
-    <div ref="{{ rootRef }}"
-      style="background:#0B0712; color:#EFE9F4; font-family:'JetBrains Mono', monospace; min-height:100vh;">
-
-      <div ref="{{ glRef }}" style="position:fixed; inset:0; z-index:0;"></div>
-      <div
-        style="position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse at 50% 50%, rgba(11,7,18,0.2) 0%, rgba(11,7,18,0.4) 45%, rgba(11,7,18,0.85) 100%);">
-      </div>
-
-      <div
-        style="position:fixed; top:0; left:0; right:0; z-index:5; display:flex; justify-content:space-between; align-items:center; padding:22px 32px; pointer-events:none; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:#9A8FB0;">
-        <div class="hud-label" style="font-weight:700; color:#EFE9F4;">E.LN — 2026</div>
-        <div class="hud-label">Cloud Security · Atos / Eviden</div>
-      </div>
-
-      <div
-        style="position:fixed; bottom:0; left:0; right:0; z-index:5; display:flex; justify-content:space-between; align-items:flex-end; padding:22px 32px; pointer-events:none; font-size:11px; letter-spacing:0.24em; text-transform:uppercase;">
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <div data-hud="phase" style="color:#D8D5DE; font-weight:700;">SYSTÈME STABLE</div>
-          <div style="width:180px; height:2px; background:rgba(239,233,244,0.12);">
-            <div data-hud="bar" style="width:0%; height:100%; background:linear-gradient(90deg,#8A8593,#FFFFFF);"></div>
-          </div>
-        </div>
-        <div data-hud="hint" style="color:#9A8FB0; animation:ewblink 2.4s infinite;">Scroll ↓</div>
-      </div>
-
-      <div data-band="0" data-screen-label="Hero"
-        style="position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; pointer-events:none; padding:0 6vw; text-align:center;">
-        <div style="max-width:980px;">
-          <div style="font-size:12px; letter-spacing:0.4em; text-transform:uppercase; color:#9A8FB0; font-weight:500;">
-            Portfolio — Cybersécurité</div>
-          <h1
-            style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(52px, 9.5vw, 128px); line-height:0.96; letter-spacing:-0.02em; margin:26px 0 30px; color:#EFE9F4; text-shadow:0 2px 10px rgba(11,7,18,0.95), 0 4px 60px rgba(11,7,18,0.95);">
-            Ewan<br>Le Neillon</h1>
-          
-          <div style="font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:#9A8FB0;">Étudiant M1
-            Cybersécurité — École IT Valenciennes · Sécurité Cloud &amp; SecOps · Alternance sept. 2026</div>
-        </div>
-      </div>
-
-      <div data-band="1" data-screen-label="À propos"
-        style="position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:flex-start; pointer-events:none; padding:0 8vw; opacity:0;">
-        <div style="max-width:540px;">
-          <div
-            style="font-size:12px; letter-spacing:0.4em; text-transform:uppercase; color:#9A8FB0; font-weight:500; margin-bottom:18px;">
-            01 — À propos</div>
-          <h2
-            style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(34px,4.4vw,58px); line-height:1.04; margin:0 0 24px; color:#EFE9F4;">
-            Superviser le cloud.<br><span style="color:#FFFFFF;">Le garder stable.</span></h2>
-          <p style="font-size:15px; line-height:1.85; color:#CFC6DE; margin:0 0 16px;">Étudiant en Master 1
-            Cybersécurité à l'École IT de Valenciennes en alternance.<br></p>
-          <p style="font-size:15px; line-height:1.85; color:#CFC6DE; margin:0 0 16px;">Orienté sécurité cloud et
-            opérations de sécurité (SecOps) : durcissement système, détection, remédiation.</p>
-          <p style="font-size:15px; line-height:1.85; color:#9A8FB0; margin:0;">Un profil technique construit expérience
-            après expérience, autour de la protection continue des infrastructures.</p>
-        </div>
-      </div>
-
-      <div data-band="2" data-screen-label="Expérience Atos"
-        style="position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:flex-end; pointer-events:none; padding:0 8vw; opacity:0;">
-        <div style="max-width:520px;">
-          <div
-            style="font-size:12px; letter-spacing:0.32em; text-transform:uppercase; color:#9A8FB0; font-weight:500; margin-bottom:16px;">
-            Expérience 01 / 04 · Sept 2026 → en cours</div>
-          <h3
-            style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(28px,3.4vw,44px); line-height:1.05; margin:0 0 8px; color:#EFE9F4;">
-            Alternance Cloud Security</h3>
-          <div
-            style="font-size:13px; letter-spacing:0.16em; text-transform:uppercase; color:#9A8FB0; margin-bottom:22px;">
-            Atos / Eviden — Lille</div>
-          <ul
-            style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; font-size:14px; line-height:1.7; color:#CFC6DE;">
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Montée en compétences cloud
-              security sur environnement Google Cloud</li>
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Certifications Google Cloud en
-              parcours e-learning intégré (Atos/Eviden, Google Cloud Premier Partner)</li>
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Rythme 2 j remote / 3&nbsp;j
-              sur site</li>
-          </ul>
-        </div>
-      </div>
-
-      <div data-band="3" data-screen-label="Expérience Vallée Dorée"
-        style="position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:flex-start; pointer-events:none; padding:0 8vw; opacity:0;">
-        <div style="max-width:520px;">
-          <div
-            style="font-size:12px; letter-spacing:0.32em; text-transform:uppercase; color:#9A8FB0; font-weight:500; margin-bottom:16px;">
-            Expérience 02 / 04 · Mars → Juin 2026</div>
-          <h3
-            style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(28px,3.4vw,44px); line-height:1.05; margin:0 0 8px; color:#EFE9F4;">
-            Stage Réseaux</h3>
-          <div
-            style="font-size:13px; letter-spacing:0.16em; text-transform:uppercase; color:#9A8FB0; margin-bottom:22px;">
-            La Vallée Dorée — Laigneville</div>
-          <ul
-            style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; font-size:14px; line-height:1.7; color:#CFC6DE;">
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Déploiement de correctifs CVE
-            </li>
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Développement d'outils internes
-              de sécurisation</li>
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Support infrastructure réseau
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div data-band="4" data-screen-label="Expérience GIMA"
-        style="position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:flex-end; pointer-events:none; padding:0 8vw; opacity:0;">
-        <div style="max-width:520px;">
-          <div
-            style="font-size:12px; letter-spacing:0.32em; text-transform:uppercase; color:#9A8FB0; font-weight:500; margin-bottom:16px;">
-            Expérience 03 / 04 · Jan → Mars 2025</div>
-          <h3
-            style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(28px,3.4vw,44px); line-height:1.05; margin:0 0 8px; color:#EFE9F4;">
-            Stage Cybersécurité</h3>
-          <div
-            style="font-size:13px; letter-spacing:0.16em; text-transform:uppercase; color:#9A8FB0; margin-bottom:22px;">
-            GIMA — Beauvais</div>
-          <ul
-            style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; font-size:14px; line-height:1.7; color:#CFC6DE;">
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Supervision SOC et traitement
-              d'incidents — Trend Micro, GLPI</li>
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Audit de vulnérabilités</li>
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Administration AD / Entra ID /
-              Intune</li>
-          </ul>
-        </div>
-      </div>
-
-      <div data-band="5" data-screen-label="Expérience SAGEB"
-        style="position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:flex-start; pointer-events:none; padding:0 8vw; opacity:0;">
-        <div style="max-width:520px;">
-          <div
-            style="font-size:12px; letter-spacing:0.32em; text-transform:uppercase; color:#9A8FB0; font-weight:500; margin-bottom:16px;">
-            Expérience 04 / 04 · Août 2023 &amp; 2024</div>
-          <h3
-            style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(28px,3.4vw,44px); line-height:1.05; margin:0 0 8px; color:#EFE9F4;">
-            Administrateur Cybersécurité</h3>
-          <div
-            style="font-size:13px; letter-spacing:0.16em; text-transform:uppercase; color:#9A8FB0; margin-bottom:22px;">
-            SAGEB — Beauvais-Tillé</div>
-          <ul
-            style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; font-size:14px; line-height:1.7; color:#CFC6DE;">
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Hardening Ubuntu — auditd,
-              rsyslog, Fail2ban</li>
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Automatisation Bash</li>
-            <li style="border-left:1px solid rgba(216,213,222,0.35); padding-left:16px;">Dashboards KPI Power BI</li>
-          </ul>
-        </div>
-      </div>
-
-      <div data-band="6" data-screen-label="Compétences"
-        style="position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; pointer-events:none; padding:0 6vw; opacity:0;">
-        <div style="max-width:880px; width:100%;">
-          <div
-            style="font-size:12px; letter-spacing:0.4em; text-transform:uppercase; color:#9A8FB0; font-weight:500; margin-bottom:14px; text-align:center;">
-            02 — Compétences</div>
-          <h2
-            style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(32px,4vw,52px); margin:0 0 40px; color:#EFE9F4; text-align:center;">
-            Compétences</h2>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
-            <div style="border:1px solid rgba(216,213,222,0.2); background:rgba(11,7,18,0.55); padding:22px 20px;">
-              <div
-                style="font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:#D8D5DE; margin-bottom:14px;">
-                Systèmes &amp; Réseaux</div>
-              <div style="font-size:13.5px; line-height:2; color:#CFC6DE;">Linux · Windows · AD<br>TCP/IP · DNS · DHCP
-              </div>
-            </div>
-            <div style="border:1px solid rgba(216,213,222,0.2); background:rgba(11,7,18,0.55); padding:22px 20px;">
-              <div
-                style="font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:#D8D5DE; margin-bottom:14px;">
-                Cybersécurité</div>
-              <div style="font-size:13.5px; line-height:2; color:#CFC6DE;">Hardening · Audit de
-                vulnérabilités<br>Supervision SOC · Remédiation</div>
-            </div>
-            <div style="border:1px solid rgba(216,213,222,0.2); background:rgba(11,7,18,0.55); padding:22px 20px;">
-              <div
-                style="font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:#D8D5DE; margin-bottom:14px;">
-                Cloud</div>
-              <div style="font-size:13.5px; line-height:2; color:#CFC6DE;">Google Cloud (certification en
-                cours)<br>Entra ID · Intune</div>
-            </div>
-            <div style="border:1px solid rgba(216,213,222,0.2); background:rgba(11,7,18,0.55); padding:22px 20px;">
-              <div
-                style="font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:#D8D5DE; margin-bottom:14px;">
-                Outils</div>
-              <div style="font-size:13.5px; line-height:2; color:#CFC6DE;">Bash · Wireshark · Fail2ban<br>Trend Micro ·
-                GLPI · Power BI</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div data-band="7" data-screen-label="Contact"
-        style="position:fixed; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; pointer-events:none; padding:0 6vw; text-align:center; opacity:0;">
-        <div style="max-width:760px;">
-          <div style="font-size:12px; letter-spacing:0.4em; text-transform:uppercase; color:#9A8FB0; font-weight:500;">
-            03 — Contact</div>
-          <h2
-            style="font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(40px,6.5vw,84px); line-height:1; margin:22px 0 26px; color:#EFE9F4;">
-            Discutons<br>cloud &amp; sécurité.</h2>
-          <p style="font-size:15px; line-height:1.8; color:#9A8FB0; margin:0 0 30px;">Disponible pour échanger — cloud
-            security, SecOps, hardening.</p>
-
-          <div
-            style="display:flex; flex-direction:column; gap:12px; max-width:420px; margin:0 auto 22px; pointer-events:auto;">
-            <input type="email" required="true" placeholder="Votre email" value="{{ contactEmail }}"
-              onChange="{{ onEmailChange }}"
-              style="width:100%; box-sizing:border-box; background:rgba(255,255,255,0.04); border:1px solid rgba(216,213,222,0.28); color:#EFE9F4; font-family:'JetBrains Mono', monospace; font-size:13px; padding:13px 16px; outline:none;" />
-            <textarea required="true" placeholder="Votre message" rows="4" value="{{ contactMsg }}"
-              onChange="{{ onMsgChange }}"
-              style="width:100%; box-sizing:border-box; resize:vertical; background:rgba(255,255,255,0.04); border:1px solid rgba(216,213,222,0.28); color:#EFE9F4; font-family:'JetBrains Mono', monospace; font-size:13px; padding:13px 16px; outline:none;"></textarea>
-            <button onClick="{{ onSubmit }}" disabled="{{ sending }}"
-              style="align-self:center; margin-top:4px; background:transparent; border:1px solid rgba(255,255,255,0.5); color:#EFE9F4; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; padding:12px 30px; cursor:pointer;"
-              style-hover="background:rgba(255,255,255,0.08); border-color:#FFFFFF;">{{ submitLabel }}</button>
-            <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
-              <div style="font-size:12px; letter-spacing:0.08em; color:#E8A15C; text-align:center;">{{ error }}</div>
-            </sc-if>
-            <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
-              <div style="font-size:12px; letter-spacing:0.08em; color:#9A8FB0; text-align:center;">Message envoyé —
-                merci, réponse à venir.</div>
-            </sc-if>
-          </div>
-
-          <div
-            style="display:flex; gap:28px; justify-content:center; flex-wrap:wrap; font-size:13px; letter-spacing:0.14em; text-transform:uppercase;">
-            <a href="https://www.linkedin.com/in/Ewan-Le-Neillon" target="_blank" rel="noopener noreferrer"
-              style="pointer-events:auto;">LinkedIn</a>
-            <a href="https://github.com/ewn0/" target="_blank" rel="noopener noreferrer"
-              style="pointer-events:auto;">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-      <div style="position:relative; height:1050vh; pointer-events:none;">
-        <div class="snap-point" style="top:0;"></div>
-        <div class="snap-point" style="top:178.125vh;"></div>
-        <div class="snap-point" style="top:296.875vh;"></div>
-        <div class="snap-point" style="top:415.625vh;"></div>
-        <div class="snap-point" style="top:534.375vh;"></div>
-        <div class="snap-point" style="top:653.125vh;"></div>
-        <div class="snap-point" style="top:771.875vh;"></div>
-        <div class="snap-point" style="top:950vh;"></div>
-      </div>
+  <!-- Loader : séquence de démarrage -->
+  <div id="boot" aria-hidden="true">
+    <div class="boot-box">
+      <div class="boot-head"><span>E.LN // SOC</span><span id="boot-pct">0%</span></div>
+      <div class="boot-lines" id="boot-lines"></div>
+      <div class="boot-bar"><i id="boot-bar"></i></div>
     </div>
-  </x-dc>
-  <script type="text/x-dc" data-dc-script data-props="{
-  &quot;stableColor&quot;: { &quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#D8D5DE&quot;, &quot;options&quot;: [&quot;#D8D5DE&quot;, &quot;#C4C0CC&quot;, &quot;#E8E6EC&quot;, &quot;#B0ADB8&quot;], &quot;section&quot;: &quot;Palette&quot; },
-  &quot;alertColor&quot;: { &quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#FFFFFF&quot;, &quot;options&quot;: [&quot;#FFFFFF&quot;, &quot;#F4F2F6&quot;, &quot;#EDEAF0&quot;, &quot;#DCD9E2&quot;], &quot;section&quot;: &quot;Palette&quot; },
-  &quot;motionIntensity&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 1, &quot;min&quot;: 0.2, &quot;max&quot;: 2, &quot;step&quot;: 0.1, &quot;section&quot;: &quot;Scène&quot; }
-}">
-class Component extends DCLogic {
-  state = { contactEmail: '', contactMsg: '', sent: false, sending: false, error: '' };
+  </div>
 
-  // Clé publique Web3Forms (web3forms.com) — liée côté serveur à l'adresse de réception,
-  // jamais l'adresse elle-même n'apparaît dans ce fichier.
-  WEB3FORMS_ACCESS_KEY = 'c8b2f3f9-0778-41ce-82c6-3903fc42e5be';
+  <div id="gl" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="reticle" id="reticle" aria-hidden="true"></div>
 
-  renderVals() {
-    if (!this.rootRef) { this.rootRef = React.createRef(); this.glRef = React.createRef(); }
-    const submitLabel = this.state.sending ? 'Envoi…' : 'Envoyer un message';
-    return {
-      rootRef: this.rootRef, glRef: this.glRef,
-      contactEmail: this.state.contactEmail,
-      contactMsg: this.state.contactMsg,
-      sent: this.state.sent,
-      sending: this.state.sending,
-      error: this.state.error,
-      submitLabel,
-      onEmailChange: (e) => this.setState({ contactEmail: e.target.value, error: '' }),
-      onMsgChange: (e) => this.setState({ contactMsg: e.target.value, error: '' }),
-      onSubmit: () => this.handleSubmit()
-    };
-  }
+  <!-- HUD -->
+  <header class="hud top">
+    <div class="brand"><span class="dot"></span>E.LN — 2026</div>
+    <div class="hud-right">
+      <span class="hud-role">Cloud Security · Atos / Eviden</span>
+      <span class="hud-sec" id="hud-sec"><b>01</b> / 08</span>
+    </div>
+  </header>
 
-  isValidEmail(v) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-  }
+  <div class="hud bottom" aria-hidden="true">
+    <div class="status">
+      <div class="phase" id="phase">Système stable</div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="bar-ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
 
-  async handleSubmit() {
-    if (this.state.sending) return;
-    const from = (this.state.contactEmail || '').trim();
-    const msg = (this.state.contactMsg || '').trim();
-    if (!from || !this.isValidEmail(from)) {
-      this.setState({ error: 'Adresse email invalide.' });
-      return;
-    }
-    if (!msg) {
-      this.setState({ error: 'Le message est vide.' });
-      return;
-    }
-    this.setState({ sending: true, error: '' });
-    try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: this.WEB3FORMS_ACCESS_KEY,
-          subject: 'Contact portfolio — ' + from,
-          from_email: from,
-          message: msg
-        })
+  <nav aria-label="Sections">
+    <ul class="nav" id="nav"></ul>
+  </nav>
+
+  <button class="next hero" id="next" type="button" aria-label="Section suivante">
+    <span class="big">
+      <span class="mouse"></span><span class="finger"></span>
+      <span class="label glow" id="hint-label">Scroll pour explorer</span>
+      <span class="hint-key">ou ↓ · Espace · clic</span>
+    </span>
+    <span class="small">
+      <span class="label" id="next-label">Suivant</span>
+      <span class="chev"><span></span><span></span><span></span></span>
+    </span>
+  </button>
+
+  <main>
+    <!-- 0 — Hero -->
+    <section class="band center hero" data-band data-label="Intro" aria-label="Introduction">
+      <div>
+        <div class="kicker">Portfolio — Cybersécurité</div>
+        <h1 data-scramble>Ewan<br><span class="outline">Le Neillon</span></h1>
+        <div class="sub">Étudiant M1 Cybersécurité — École IT Valenciennes<br>Sécurité Cloud &amp; SecOps</div>
+        <div class="chips">
+          <span class="chip live">Alternance Cloud Security · Atos / Eviden</span>
+          <span class="chip">Hardening</span>
+          <span class="chip">Détection</span>
+          <span class="chip">Remédiation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 — À propos -->
+    <section class="band left" data-band data-label="À propos" aria-label="À propos">
+      <div class="panel">
+        <span class="scan"></span>
+        <div class="kicker">01 — À propos</div>
+        <h2 data-scramble>Superviser le cloud.<br><span class="grad">Le garder stable.</span></h2>
+        <p>Étudiant en Master 1 Cybersécurité à l'École IT de Valenciennes, en alternance.</p>
+        <p>Orienté sécurité cloud et opérations de sécurité (SecOps) : durcissement système, détection, remédiation.</p>
+        <p class="dim">Un profil technique construit expérience après expérience, autour de la protection continue des infrastructures.</p>
+      </div>
+    </section>
+
+    <!-- 2 — Atos -->
+    <section class="band right" data-band data-label="Atos / Eviden" aria-label="Expérience Atos / Eviden">
+      <div class="panel">
+        <span class="scan"></span><span class="exp-num">01</span>
+        <div class="pager"><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="meta"><span class="now">En cours</span>Sept 2026 → aujourd'hui</div>
+        <h3 data-scramble>Alternance <span class="grad">Cloud Security</span></h3>
+        <div class="org">Atos / Eviden — Lille</div>
+        <ul class="tasks">
+          <li>Montée en compétences cloud security sur environnement Google Cloud</li>
+          <li>Certifications Google Cloud en parcours e-learning intégré (Atos/Eviden, Google Cloud Premier Partner)</li>
+          <li>Rythme 2&nbsp;j remote / 3&nbsp;j sur site</li>
+        </ul>
+        <div class="tags"><span>Google Cloud</span><span>Cloud Security</span><span>IAM</span></div>
+      </div>
+    </section>
+
+    <!-- 3 — Vallée Dorée -->
+    <section class="band left" data-band data-label="La Vallée Dorée" aria-label="Expérience La Vallée Dorée">
+      <div class="panel">
+        <span class="scan"></span><span class="exp-num">02</span>
+        <div class="pager"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="meta">Mars → Juin 2026</div>
+        <h3 data-scramble>Stage Réseaux</h3>
+        <div class="org">La Vallée Dorée — Laigneville</div>
+        <ul class="tasks">
+          <li>Déploiement de correctifs CVE</li>
+          <li>Développement d'outils internes de sécurisation</li>
+          <li>Support infrastructure réseau</li>
+        </ul>
+        <div class="tags"><span>Patch management</span><span>CVE</span><span>Réseau</span></div>
+      </div>
+    </section>
+
+    <!-- 4 — GIMA -->
+    <section class="band right" data-band data-label="GIMA" aria-label="Expérience GIMA">
+      <div class="panel">
+        <span class="scan"></span><span class="exp-num">03</span>
+        <div class="pager"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="meta">Jan → Mars 2025</div>
+        <h3 data-scramble>Stage Cybersécurité</h3>
+        <div class="org">GIMA — Beauvais</div>
+        <ul class="tasks">
+          <li>Supervision SOC et traitement d'incidents — Trend Micro, GLPI</li>
+          <li>Audit de vulnérabilités</li>
+          <li>Administration AD / Entra ID / Intune</li>
+        </ul>
+        <div class="tags"><span>SOC</span><span>Trend Micro</span><span>Entra ID</span></div>
+      </div>
+    </section>
+
+    <!-- 5 — SAGEB -->
+    <section class="band left" data-band data-label="SAGEB" aria-label="Expérience SAGEB">
+      <div class="panel">
+        <span class="scan"></span><span class="exp-num">04</span>
+        <div class="pager"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="meta">Août 2023 &amp; 2024</div>
+        <h3 data-scramble>Administrateur Cybersécurité</h3>
+        <div class="org">SAGEB — Beauvais-Tillé</div>
+        <ul class="tasks">
+          <li>Hardening Ubuntu — auditd, rsyslog, Fail2ban</li>
+          <li>Automatisation Bash</li>
+          <li>Dashboards KPI Power BI</li>
+        </ul>
+        <div class="tags"><span>Linux</span><span>Bash</span><span>Power BI</span></div>
+      </div>
+    </section>
+
+    <!-- 6 — Compétences -->
+    <section class="band center" data-band data-label="Compétences" aria-label="Compétences">
+      <div style="max-width:1040px; width:100%;">
+        <div class="kicker">02 — Compétences</div>
+        <h2 data-scramble>Stack <span class="grad">technique</span></h2>
+        <div class="skills">
+          <div class="skill interactive">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/></svg>
+            <div class="ix">[01]</div>
+            <div class="ttl">Systèmes &amp; Réseaux</div>
+            <div class="list"><span>Linux</span><span>Windows</span><span>AD</span><span>TCP/IP</span><span>DNS</span><span>DHCP</span></div>
+          </div>
+          <div class="skill interactive">
+            <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.6 8 11 4.6-1.4 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>
+            <div class="ix">[02]</div>
+            <div class="ttl">Cybersécurité</div>
+            <div class="list"><span>Hardening</span><span>Audit de vulnérabilités</span><span>Supervision SOC</span><span>Remédiation</span></div>
+          </div>
+          <div class="skill interactive">
+            <svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/></svg>
+            <div class="ix">[03]</div>
+            <div class="ttl">Cloud</div>
+            <div class="list"><span>Google Cloud (certif. en cours)</span><span>Entra ID</span><span>Intune</span></div>
+          </div>
+          <div class="skill interactive">
+            <svg viewBox="0 0 24 24"><path d="m4 17 6-5-6-5"/><path d="M12 19h8"/></svg>
+            <div class="ix">[04]</div>
+            <div class="ttl">Outils</div>
+            <div class="list"><span>Bash</span><span>Wireshark</span><span>Fail2ban</span><span>Trend Micro</span><span>GLPI</span><span>Power BI</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 — Contact -->
+    <section class="band center" data-band data-label="Contact" aria-label="Contact">
+      <div class="contact">
+        <div class="kicker">03 — Contact</div>
+        <h2 data-scramble>Discutons<br><span class="grad">cloud &amp; sécurité.</span></h2>
+        <p class="dim">Disponible pour échanger — cloud security, SecOps, hardening.</p>
+        <form class="cf interactive" id="cf" novalidate>
+          <div class="field"><label class="sr-only" for="cf-email">Votre email</label><input id="cf-email" type="email" required placeholder="Votre email" autocomplete="email"></div>
+          <div class="field"><label class="sr-only" for="cf-msg">Votre message</label><textarea id="cf-msg" required placeholder="Votre message" rows="4"></textarea></div>
+          <button class="btn" id="cf-btn" type="submit">Envoyer un message</button>
+          <div class="msg" id="cf-out" role="status" aria-live="polite"></div>
+        </form>
+        <div class="links interactive">
+          <a href="https://www.linkedin.com/in/Ewan-Le-Neillon" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.3 21 14.7V21h-4v-5.6c0-1.34-.03-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V21H9z"/></svg>LinkedIn</a>
+          <a href="https://github.com/ewn0/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pistes de défilement (une par section, alignement magnétique) -->
+  <div id="track" aria-hidden="true"></div>
+
+  <script type="module">
+    // =====================================================================
+    //  UI — indépendante de la 3D (fonctionne même si WebGL est indisponible)
+    // =====================================================================
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touch = matchMedia('(hover: none)').matches;
+
+    const bands = $$('[data-band]');
+    const N = bands.length;
+    const track = $('#track');
+    for (let k = 0; k < N; k++) track.appendChild(document.createElement('section'));
+    const snaps = $$('section', track);
+
+    const S = { target: 0, u: 0, active: -1, mx: 0, my: 0, pulseAt: -100, loaded: false, lastScroll: performance.now() };
+    window.__S = S;
+
+    // --- Mesures (cachées, pas de lecture de layout dans la boucle)
+    let secH = innerHeight;
+    const measure = () => { secH = snaps[1] ? snaps[1].offsetTop - snaps[0].offsetTop : innerHeight; onScroll(); };
+    const onScroll = () => { S.target = clamp(scrollY / secH, 0, N - 1); S.lastScroll = performance.now(); };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', measure);
+    measure();
+
+    const goTo = (k) => scrollTo({ top: clamp(k, 0, N - 1) * secH, behavior: reduced ? 'auto' : 'smooth' });
+
+    // --- Navigation latérale
+    const nav = $('#nav');
+    bands.forEach((b, k) => {
+      const li = document.createElement('li');
+      const bt = document.createElement('button');
+      bt.type = 'button';
+      bt.innerHTML = `<span>${String(k + 1).padStart(2, '0')} · ${b.dataset.label}</span><i></i>`;
+      bt.setAttribute('aria-label', b.dataset.label);
+      bt.addEventListener('click', () => goTo(k));
+      li.appendChild(bt); nav.appendChild(li);
+    });
+    const navBtns = $$('button', nav);
+
+    // --- Bouton "suivant" / indicateur de scroll
+    const next = $('#next'), nextLabel = $('#next-label');
+    if (touch) $('#hint-label').textContent = 'Glisse pour explorer';
+    next.addEventListener('click', () => goTo(S.active >= N - 1 ? 0 : S.active + 1));
+
+    // --- Texte "décrypté"
+    const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+<>/\\=';
+    function prepScramble(el) {
+      const nodes = [];
+      const walk = (n) => n.childNodes.forEach(c => {
+        if (c.nodeType === 3 && c.textContent.trim()) nodes.push({ n: c, txt: c.textContent });
+        else if (c.nodeType === 1) walk(c);
       });
-      const data = await res.json();
-      if (data.success) {
-        this.setState({ sending: false, sent: true, contactEmail: '', contactMsg: '' });
-      } else {
-        this.setState({ sending: false, error: "Échec de l'envoi, réessaie." });
-      }
-    } catch (e) {
-      this.setState({ sending: false, error: 'Connexion impossible, réessaie.' });
+      walk(el);
+      el._sc = nodes;
     }
-  }
+    function scramble(el) {
+      if (reduced || !el) return;
+      if (!el._sc) prepScramble(el);
+      const nodes = el._sc, total = nodes.reduce((a, o) => a + o.txt.length, 0);
+      const t0 = performance.now(), dur = Math.min(1100, 380 + total * 22);
+      cancelAnimationFrame(el._raf);
+      const step = (now) => {
+        const p = clamp((now - t0) / dur, 0, 1);
+        let idx = 0;
+        nodes.forEach(o => {
+          let s = '';
+          for (let i = 0; i < o.txt.length; i++, idx++) {
+            const ch = o.txt[i];
+            const reveal = idx / total;
+            if (ch === ' ' || p >= reveal * 0.75 + 0.25) s += ch;
+            else s += GLYPHS[(Math.random() * GLYPHS.length) | 0];
+          }
+          o.n.textContent = s;
+        });
+        if (p < 1) el._raf = requestAnimationFrame(step);
+        else nodes.forEach(o => o.n.textContent = o.txt);
+      };
+      el._raf = requestAnimationFrame(step);
+    }
 
-  componentDidMount() {
-    this.dead = false;
-    this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.mx = 0; this.my = 0; this.smx = 0; this.smy = 0;
-    this.sp = 0;
-    this.boot();
-  }
+    // --- Journal SOC (flux d'événements)
+    const logEl = $('#log');
+    const EVENTS = [
+      ['ok', 'auditd · règle /etc/passwd chargée'], ['info', 'telemetry · 4.2k evt/s ingérés'], ['ok', 'fail2ban · 3 IP bannies (sshd)'],
+      ['info', 'gcp · scan IAM policy terminé'], ['ok', 'cve · correctif appliqué → node-04'], ['info', 'rsyslog · forward TLS établi'],
+      ['ok', 'intune · conformité 100 %'], ['info', 'soc · corrélation règles v2.3'], ['ok', 'hardening · CIS L1 validé'],
+      ['info', 'entra id · MFA enforcement actif'], ['ok', 'edr · aucun IOC détecté'], ['info', 'vpc · flow logs analysés']
+    ];
+    const ts = () => new Date().toISOString().slice(11, 19);
+    function log(kind, text) {
+      if (!logEl || getComputedStyle(logEl).display === 'none') return;
+      const d = document.createElement('div');
+      d.innerHTML = `<span class="t">${ts()}</span><span class="k-${kind}">[${kind === 'ok' ? ' OK ' : kind === 'warn' ? 'WARN' : 'INFO'}]</span> ${text}`;
+      logEl.appendChild(d);
+      while (logEl.children.length > 4) logEl.firstChild.remove();
+    }
+    let ei = 0;
+    setInterval(() => { if (!document.hidden) { const e = EVENTS[ei++ % EVENTS.length]; log(e[0], e[1]); } }, 2600);
 
-  boot() {
-    if (this.dead) return;
-    if (!window.THREE || !this.glRef.current) { setTimeout(() => this.boot(), 60); return; }
-    this.initThree();
-    this.onMove = (e) => {
-      this.mx = (e.clientX / window.innerWidth) * 2 - 1;
-      this.my = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    this.onResize = () => {
-      const w = window.innerWidth, h = window.innerHeight;
-      this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h);
-      this.maxScroll = Math.max(document.documentElement.scrollHeight - h, 1);
-    };
-    this.scrollY = window.scrollY;
-    this.onScroll = () => {
-      this.scrollY = window.scrollY;
-    };
-    this.maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    // --- Statut : stable → anomalie → remédiation (synchronisé avec les impulsions 3D)
+    const phase = $('#phase');
+    let phaseTimer;
+    function pulse(reason) {
+      S.pulseAt = performance.now();
+      clearTimeout(phaseTimer);
+      phase.className = 'phase alert'; phase.textContent = 'Anomalie détectée';
+      if (reason) log('warn', reason);
+      phaseTimer = setTimeout(() => {
+        phase.className = 'phase fixed'; phase.textContent = 'Remédiation OK';
+        log('ok', 'remédiation automatique appliquée');
+        phaseTimer = setTimeout(() => { phase.className = 'phase'; phase.textContent = 'Système stable'; }, 1600);
+      }, 1100);
+    }
+    setInterval(() => { if (!document.hidden && S.loaded) pulse('scan · comportement anormal isolé'); }, 11000);
+    addEventListener('pointerdown', (e) => { if (!e.target.closest('.interactive, button, a, input, textarea')) pulse('ping manuel · onde de scan'); });
 
-    window.addEventListener('mousemove', this.onMove, { passive: true });
-    window.addEventListener('resize', this.onResize);
-    window.addEventListener('scroll', this.onScroll, { passive: true });
-    this.t0 = performance.now();
-    this.raf = requestAnimationFrame((n) => this.tick(n));
-  }
+    // --- Section active
+    const hudSec = $('#hud-sec');
+    function setActive(k) {
+      if (k === S.active) return;
+      const first = S.active === -1;
+      S.active = k;
+      navBtns.forEach((b, i) => { b.classList.toggle('on', i === k); b.setAttribute('aria-current', i === k ? 'true' : 'false'); });
+      bands.forEach((b, i) => b.classList.toggle('on', i === k));
+      hudSec.innerHTML = `<b>${String(k + 1).padStart(2, '0')}</b> / ${String(N).padStart(2, '0')}`;
+      next.classList.toggle('hero', k === 0);
+      next.classList.toggle('up', k === N - 1);
+      nextLabel.textContent = k === N - 1 ? 'Retour au début' : 'Suivant · ' + bands[k + 1].dataset.label;
+      if (!first && S.loaded) {
+        scramble($('[data-scramble]', bands[k]));
+        pulse(null);
+        log('info', 'focus → ' + bands[k].dataset.label.toLowerCase());
+      }
+    }
 
-  componentWillUnmount() {
-    this.dead = true;
-    cancelAnimationFrame(this.raf);
-    window.removeEventListener('mousemove', this.onMove);
-    window.removeEventListener('resize', this.onResize);
-    window.removeEventListener('scroll', this.onScroll);
-    if (this.renderer) { this.renderer.dispose(); }
-  }
+    // --- Curseur réticule
+    const ret = $('#reticle');
+    let rx = innerWidth / 2, ry = innerHeight / 2, tx = rx, ty = ry;
+    addEventListener('pointermove', (e) => {
+      tx = e.clientX; ty = e.clientY;
+      S.mx = (e.clientX / innerWidth) * 2 - 1;
+      S.my = (e.clientY / innerHeight) * 2 - 1;
+      if (e.pointerType === 'mouse') ret.classList.toggle('hover', !!e.target.closest('a, button, input, textarea, .skill'));
+    }, { passive: true });
 
-  initThree() {
-    const THREE = window.THREE;
-    const mobile = window.innerWidth < 768;
-    const w = window.innerWidth, h = window.innerHeight;
+    // --- Formulaire de contact (Web3Forms — clé publique liée côté serveur à l'adresse de réception)
+    const WEB3FORMS_ACCESS_KEY = 'c8b2f3f9-0778-41ce-82c6-3903fc42e5be';
+    const cf = $('#cf'), out = $('#cf-out'), btn = $('#cf-btn');
+    cf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const from = $('#cf-email').value.trim(), msg = $('#cf-msg').value.trim();
+      out.className = 'msg err';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) { out.textContent = 'Adresse email invalide.'; return; }
+      if (!msg) { out.textContent = 'Le message est vide.'; return; }
+      btn.disabled = true; btn.textContent = 'Envoi…'; out.textContent = '';
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ access_key: WEB3FORMS_ACCESS_KEY, subject: 'Contact portfolio — ' + from, from_email: from, message: msg })
+        });
+        const data = await res.json();
+        if (data.success) { cf.reset(); out.className = 'msg ok'; out.textContent = 'Message envoyé — merci, réponse à venir.'; log('ok', 'message chiffré transmis'); }
+        else out.textContent = "Échec de l'envoi, réessaie.";
+      } catch { out.textContent = 'Connexion impossible, réessaie.'; }
+      btn.disabled = false; btn.textContent = 'Envoyer un message';
+    });
 
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
-    this.renderer = new THREE.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
-    this.renderer.setSize(w, h);
-    this.renderer.setClearColor(0x0B0712, 1);
-    this.glRef.current.appendChild(this.renderer.domElement);
+    // --- Séquence de démarrage
+    const bootLines = $('#boot-lines'), bootBar = $('#boot-bar'), bootPct = $('#boot-pct');
+    const BOOT = ['init secure channel', 'mount cloud core', 'load telemetry stream', 'arm detection rules', 'handshake // e.ln'];
+    let bootStep = 0, sceneReady = false;
+    const bootT0 = performance.now();
+    function bootTick() {
+      if (bootStep < BOOT.length) {
+        const d = document.createElement('div');
+        d.innerHTML = `> ${BOOT[bootStep]} <span class="ok">[OK]</span>`;
+        bootLines.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+        bootStep++;
+      }
+      const pct = Math.round((bootStep / BOOT.length) * (sceneReady ? 100 : 86));
+      bootBar.style.width = pct + '%'; bootPct.textContent = pct + '%';
+      if (bootStep >= BOOT.length && (sceneReady || performance.now() - bootT0 > 4500)) finishBoot();
+      else setTimeout(bootTick, reduced ? 20 : 170);
+    }
+    function finishBoot() {
+      if (S.loaded) return;
+      bootBar.style.width = '100%'; bootPct.textContent = '100%';
+      setTimeout(() => {
+        S.loaded = true;
+        document.body.classList.add('loaded');
+        const k = Math.round(S.target);
+        if (S.active !== k) setActive(k);
+        scramble($('[data-scramble]', bands[S.active]));
+        log('ok', 'session établie — bienvenue');
+        setTimeout(() => pulse(null), 500);
+      }, reduced ? 0 : 260);
+    }
+    bootTick();
 
-    this.colA = new THREE.Color('#D8D5DE'); // stable / operational glow
-    this.colB = new THREE.Color('#FFFFFF'); // detection / remediation flash
+    // --- Boucle principale (UI + 3D)
+    let scene3D = null;
+    let lastNow = performance.now();
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min((now - lastNow) / 1000, 0.1); lastNow = now;
+      S.u += (S.target - S.u) * (reduced ? 1 : 1 - Math.pow(0.0009, dt));
+      if (Math.abs(S.target - S.u) < 0.0005) S.u = S.target;
+      const u = S.u;
 
-    const NOISE = `
-      vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
-      vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
-      vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
-      vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
-      float snoise(vec3 v){
-        const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
-        vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
-        vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
-        vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
-        i=mod289(i);
-        vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
-        float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
-        vec4 j=p-49.0*floor(p*ns.z*ns.z);
-        vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
-        vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 hh=1.0-abs(x)-abs(y);
-        vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
-        vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(hh,vec4(0.0));
-        vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-        vec3 p0=vec3(a0.xy,hh.x); vec3 p1=vec3(a0.zw,hh.y); vec3 p2=vec3(a1.xy,hh.z); vec3 p3=vec3(a1.zw,hh.w);
-        vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
-        p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
-        vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
-        return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
-      }`;
+      setActive(Math.round(S.target));
 
-    // ---- Core: the living cloud infrastructure — a dense organic mass, continuously scanned
-    this.uCore = {
-      uTime: { value: 0 }, uAmp: { value: 0.24 },
-      uScanDir: { value: new THREE.Vector3(1, 0, 0) },
-      uColA: { value: this.colA.clone() }, uColB: { value: this.colB.clone() }
-    };
-    const core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.55, mobile ? 4 : 5),
-      new THREE.ShaderMaterial({
-        uniforms: this.uCore,
-        transparent: true,
-        depthWrite: false,
-        vertexShader: NOISE + `
-          uniform float uTime; uniform float uAmp;
-          varying float vD; varying vec3 vN; varying vec3 vV; varying vec3 vLocalN;
+      for (let k = 0; k < N; k++) {
+        const el = bands[k];
+        const d = Math.abs(u - k);
+        let v = clamp(1 - d * 2.1, 0, 1); v = v * v * (3 - 2 * v);
+        if (v < 0.005) { if (el._v !== 0) { el._v = 0; el.style.opacity = '0'; el.style.visibility = 'hidden'; } continue; }
+        el._v = v;
+        el.style.visibility = 'visible';
+        el.style.opacity = v.toFixed(3);
+        const dir = u < k ? 1 : -1;
+        el.style.transform = `translate3d(0, ${((1 - v) * 48 * dir).toFixed(1)}px, 0) scale(${(0.97 + v * 0.03).toFixed(4)})`;
+      }
+
+      $('#bar').style.width = (u / (N - 1) * 100).toFixed(1) + '%';
+      next.style.opacity = S.loaded ? (S.active === 0 ? 1 : 0.85) : 0;
+      next.classList.toggle('nudge', S.active === 0 && now - S.lastScroll > 3500);
+
+      rx += (tx - rx) * 0.22; ry += (ty - ry) * 0.22;
+      ret.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+
+      if (scene3D) scene3D.render(now, dt);
+    }
+    requestAnimationFrame(frame);
+
+    // =====================================================================
+    //  3D — cloud vivant sous supervision (Three.js + post-processing)
+    // =====================================================================
+    init3D().then((s) => { scene3D = s; sceneReady = true; requestAnimationFrame(() => document.body.classList.add('gl-ready')); })
+      .catch((err) => { console.warn('3D désactivée :', err); sceneReady = true; });
+
+    async function init3D() {
+      const THREE = await import('three');
+      const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { ShaderPass }, { OutputPass }] = await Promise.all([
+        import('three/addons/postprocessing/EffectComposer.js'),
+        import('three/addons/postprocessing/RenderPass.js'),
+        import('three/addons/postprocessing/UnrealBloomPass.js'),
+        import('three/addons/postprocessing/ShaderPass.js'),
+        import('three/addons/postprocessing/OutputPass.js')
+      ]);
+
+      const mobile = innerWidth < 768 || touch;
+      const host = $('#gl');
+      const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false });
+      let pr = Math.min(devicePixelRatio, mobile ? 1.25 : 1.6);
+      renderer.setPixelRatio(pr);
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setClearColor(0x07050D, 1);
+      host.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x07050D, 0.018);
+      const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 200);
+
+      const C = {
+        base: new THREE.Color('#D8D5DE'), white: new THREE.Color('#FFFFFF'),
+        acc: new THREE.Color('#7CE7FF'), acc2: new THREE.Color('#A78BFA'), warn: new THREE.Color('#FFB86B')
+      };
+
+      const NOISE = `
+        vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+        vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+        vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+        vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+        float snoise(vec3 v){
+          const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+          vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+          vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+          vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+          i=mod289(i);
+          vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+          float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+          vec4 j=p-49.0*floor(p*ns.z*ns.z);
+          vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+          vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 hh=1.0-abs(x)-abs(y);
+          vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+          vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(hh,vec4(0.0));
+          vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+          vec3 p0=vec3(a0.xy,hh.x); vec3 p1=vec3(a0.zw,hh.y); vec3 p2=vec3(a1.xy,hh.z); vec3 p3=vec3(a1.zw,hh.w);
+          vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+          p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+          vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+          return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+        }`;
+
+      const U = {
+        uTime: { value: 0 }, uPulse: { value: 10 }, uScanDir: { value: new THREE.Vector3(1, 0, 0) },
+        uBase: { value: C.base }, uWhite: { value: C.white }, uAcc: { value: C.acc }, uAcc2: { value: C.acc2 }, uWarn: { value: C.warn }
+      };
+
+      // ---- Cœur : masse organique (bruit simplex), balayée en continu
+      const coreU = { ...U, uAmp: { value: 0.24 }, uScanLocal: { value: new THREE.Vector3(1, 0, 0) } };
+      const core = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.55, mobile ? 4 : 6),
+        new THREE.ShaderMaterial({
+          uniforms: coreU, transparent: true, depthWrite: false,
+          vertexShader: NOISE + `
+            uniform float uTime; uniform float uAmp; uniform float uPulse;
+            varying float vD; varying vec3 vN; varying vec3 vV; varying vec3 vL;
+            void main(){
+              float n1 = snoise(normal*1.6 + vec3(0.0, uTime*0.16, uTime*0.1));
+              float n2 = snoise(normal*4.8 - uTime*0.22);
+              float d = n1*0.72 + n2*0.28;
+              float kick = exp(-uPulse*3.0) * 0.35;
+              vec3 p = position + normal * (d * uAmp + kick * (0.5 + 0.5*n2));
+              vD = d; vL = normalize(normal);
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              vN = normalize(normalMatrix * normal); vV = -mv.xyz;
+              gl_Position = projectionMatrix * mv;
+            }`,
+          fragmentShader: `
+            uniform vec3 uBase; uniform vec3 uWhite; uniform vec3 uAcc; uniform vec3 uAcc2; uniform vec3 uWarn;
+            uniform vec3 uScanLocal; uniform float uPulse; uniform float uTime;
+            varying float vD; varying vec3 vN; varying vec3 vV; varying vec3 vL;
+            void main(){
+              float fres = pow(1.0 - abs(dot(normalize(vV), normalize(vN))), 2.2);
+              float veins = smoothstep(0.2, 0.95, vD);
+              float scan = smoothstep(0.9, 0.996, dot(vL, normalize(uScanLocal)));
+              float bands = smoothstep(0.92, 1.0, sin(vL.y*40.0 + uTime*1.2)) * 0.25;
+              vec3 rim = mix(uAcc2, uAcc, smoothstep(-0.7, 0.7, vL.y + vD*0.4));
+              float flash = exp(-uPulse*2.2);
+              vec3 col = uBase*0.03 + rim*fres*1.25 + mix(uBase, uAcc, 0.35)*veins*0.45
+                       + uWhite*scan*1.8 + uAcc*bands*fres + mix(uWarn, uAcc, smoothstep(0.0, 1.2, uPulse))*flash*0.9*fres;
+              float a = fres*0.5 + veins*0.22 + scan*0.7 + bands*0.3 + flash*0.3;
+              gl_FragColor = vec4(col, clamp(a, 0.04, 0.92));
+            }`
+        })
+      );
+      scene.add(core);
+
+      // ---- Noyau lumineux
+      const glowTex = (() => {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(180,200,255,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+      })();
+      const nucleus = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xBFA9FF, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 }));
+      nucleus.scale.setScalar(3.2);
+      scene.add(nucleus);
+
+      // ---- Champ de particules : télémétrie ambiante (curseur + onde de scan)
+      const COUNT = mobile ? 2200 : 6500;
+      const pos = new Float32Array(COUNT * 3), seed = new Float32Array(COUNT), tint = new Float32Array(COUNT);
+      for (let i = 0; i < COUNT; i++) {
+        const r = 3.6 + Math.pow(Math.random(), 0.65) * 16;
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        pos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th) * 0.72;
+        pos[i * 3 + 2] = r * Math.cos(ph);
+        seed[i] = Math.random();
+        const q = Math.random(); tint[i] = q < 0.72 ? 0 : q < 0.88 ? 1 : 2;
+      }
+      const pg = new THREE.BufferGeometry();
+      pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      pg.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+      pg.setAttribute('aTint', new THREE.BufferAttribute(tint, 1));
+      const ptsU = { ...U, uPR: { value: pr }, uMouse: { value: new THREE.Vector3(999, 999, 999) } };
+      const pts = new THREE.Points(pg, new THREE.ShaderMaterial({
+        uniforms: ptsU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute float aSeed; attribute float aTint;
+          uniform float uTime; uniform float uPR; uniform vec3 uMouse; uniform vec3 uScanDir; uniform float uPulse;
+          uniform vec3 uBase; uniform vec3 uAcc; uniform vec3 uAcc2; uniform vec3 uWhite;
+          varying float vA; varying vec3 vC;
           void main(){
-            float n1 = snoise(normal*1.7 + vec3(0.0, uTime*0.16, uTime*0.1));
-            float n2 = snoise(normal*4.5 - uTime*0.22);
-            float d = n1*0.72 + n2*0.28;
-            vec3 p = position + normal * d * uAmp;
-            vD = d;
-            vLocalN = normalize(normal);
+            vec3 p = position;
+            p.x += sin(uTime*0.22 + aSeed*17.0 + p.y*0.4) * 0.7;
+            p.y += cos(uTime*0.18 + aSeed*23.0 + p.x*0.3) * 0.55;
+            p.z += sin(uTime*0.15 + aSeed*31.0) * 0.7;
+            vec3 d = p - uMouse; float dist = length(d);
+            float rep = smoothstep(3.2, 0.0, dist);
+            p += (d / max(dist, 0.001)) * rep * 1.8;
+            float r = length(position);
+            float front = uPulse * 9.0;
+            float wave = exp(-pow((r - front) * 0.9, 2.0)) * smoothstep(2.6, 0.0, uPulse);
+            p += normalize(position) * wave * 1.1;
+            float glow = smoothstep(0.92, 0.995, dot(normalize(position), normalize(uScanDir)));
+            vec3 base = aTint < 0.5 ? uBase : (aTint < 1.5 ? uAcc : uAcc2);
+            vC = mix(base, uWhite, glow*0.7) * (1.0 + wave*2.5 + rep*1.5);
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
-            vN = normalize(normalMatrix * normal);
-            vV = -mv.xyz;
+            float sz = (2.0 + aSeed*4.2) * uPR * (10.0 / max(-mv.z, 1.0)) * (1.0 + wave*1.2);
+            gl_PointSize = clamp(sz, 1.0, 16.0);
+            vA = (0.16 + aSeed*0.28) * smoothstep(34.0, 5.0, -mv.z) * (1.0 + glow*1.5 + wave*2.0);
             gl_Position = projectionMatrix * mv;
           }`,
         fragmentShader: `
-          uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uScanDir;
-          varying float vD; varying vec3 vN; varying vec3 vV; varying vec3 vLocalN;
+          varying float vA; varying vec3 vC;
           void main(){
-            float fres = pow(1.0 - abs(dot(normalize(vV), normalize(vN))), 2.4);
-            float veins = smoothstep(0.25, 0.95, vD);
-            float align = dot(normalize(vLocalN), normalize(uScanDir));
-            float scan = smoothstep(0.90, 0.995, align);
-            vec3 col = uColA * 0.06
-              + uColA * fres * 0.85
-              + uColA * veins * 0.4
-              + uColB * scan * 1.6;
-            float alpha = fres * 0.4 + veins * 0.2 + scan * 0.7;
-            gl_FragColor = vec4(col, clamp(alpha, 0.05, 0.8));
+            float d = length(gl_PointCoord - 0.5);
+            float a = smoothstep(0.5, 0.05, d) * vA;
+            gl_FragColor = vec4(vC, a);
           }`
-      })
-    );
-    this.scene.add(core);
-    this.core = core;
+      }));
+      scene.add(pts);
 
-    // ---- Particle field: ambient telemetry, drifting, reacting to cursor + scan sweep
-    const COUNT = mobile ? 1800 : 5200;
-    const pos = new Float32Array(COUNT * 3);
-    const seed = new Float32Array(COUNT);
-    for (let i = 0; i < COUNT; i++) {
-      let r = 4 + Math.pow(Math.random(), 0.6) * 14;
-      const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-      pos[i*3] = r * Math.sin(ph) * Math.cos(th);
-      pos[i*3+1] = r * Math.sin(ph) * Math.sin(th) * 0.75;
-      pos[i*3+2] = r * Math.cos(ph);
-      seed[i] = Math.random();
-    }
-    const pg = new THREE.BufferGeometry();
-    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    pg.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-    this.uPts = {
-      uTime: { value: 0 }, uPR: { value: this.renderer.getPixelRatio() },
-      uMouse: { value: new THREE.Vector3(999, 999, 999) },
-      uScanDir: { value: new THREE.Vector3(1, 0, 0) },
-      uColA: { value: this.colA.clone() }, uColB: { value: this.colB.clone() }
-    };
-    const pts = new THREE.Points(pg, new THREE.ShaderMaterial({
-      uniforms: this.uPts,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: `
-        attribute float aSeed;
-        uniform float uTime; uniform float uPR; uniform vec3 uMouse; uniform vec3 uScanDir;
-        varying float vSeed; varying float vFade; varying float vGlow;
-        void main(){
-          vec3 p = position;
-          p.x += sin(uTime*0.22 + aSeed*17.0 + p.y*0.4) * 0.7;
-          p.y += cos(uTime*0.18 + aSeed*23.0 + p.x*0.3) * 0.55;
-          p.z += sin(uTime*0.15 + aSeed*31.0) * 0.7;
-          vec3 d = p - uMouse; float dist = length(d);
-          float rep = smoothstep(3.0, 0.0, dist);
-          p += (d / max(dist, 0.001)) * rep * 1.6;
-          float align = dot(normalize(position), normalize(uScanDir));
-          vGlow = smoothstep(0.92, 0.995, align);
-          vSeed = aSeed;
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          float sz = (2.2 + aSeed*4.0) * uPR * (10.0 / max(-mv.z, 1.0));
-          gl_PointSize = clamp(sz, 1.0, 14.0);
-          vFade = smoothstep(28.0, 6.0, -mv.z);
-          gl_Position = projectionMatrix * mv;
-        }`,
-      fragmentShader: `
-        uniform vec3 uColA; uniform vec3 uColB;
-        varying float vSeed; varying float vFade; varying float vGlow;
-        void main(){
-          float d = length(gl_PointCoord - 0.5);
-          float a = smoothstep(0.5, 0.12, d) * (0.16 + vSeed*0.25) * vFade;
-          vec3 col = mix(uColA, uColB, vGlow);
-          gl_FragColor = vec4(col, a * (1.0 + vGlow*1.4));
-        }`
-    }));
-    this.scene.add(pts);
+      // ---- Étoiles lointaines
+      {
+        const SC = mobile ? 500 : 1200, sp = new Float32Array(SC * 3);
+        for (let i = 0; i < SC; i++) {
+          const r = 45 + Math.random() * 40, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+          sp.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], i * 3);
+        }
+        const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+        scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x9A8FB0, size: 1.2, sizeAttenuation: false, transparent: true, opacity: 0.5, fog: false, depthWrite: false })));
+      }
 
-    // ---- Hardening plates: a stable segmented shell, gently breathing, never scattering
-    const PC = mobile ? 130 : 260;
-    this.plates = new THREE.InstancedMesh(
-      new THREE.PlaneGeometry(0.36, 0.22),
-      new THREE.MeshBasicMaterial({ color: this.colA, transparent: true, opacity: 0.12, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
-      PC
-    );
-    this.plateData = [];
-    for (let i = 0; i < PC; i++) {
-      const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-      this.plateData.push({
-        dir: new THREE.Vector3(Math.sin(ph)*Math.cos(th), Math.sin(ph)*Math.sin(th), Math.cos(ph)),
-        r: 3.5 + Math.random() * 0.7, phase: Math.random() * Math.PI * 2, rz: Math.random() * Math.PI
+      // ---- Plaques de durcissement : coque segmentée qui respire
+      const PC = mobile ? 140 : 300;
+      const plates = new THREE.InstancedMesh(
+        new THREE.PlaneGeometry(0.36, 0.22),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }),
+        PC
+      );
+      const plateData = [];
+      const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
+      for (let i = 0; i < PC; i++) {
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        plateData.push({ dir: new THREE.Vector3(Math.sin(ph) * Math.cos(th), Math.sin(ph) * Math.sin(th), Math.cos(ph)), r: 3.4 + Math.random() * 0.8, phase: Math.random() * 6.28, rz: Math.random() * 3.14 });
+        plates.setColorAt(i, C.base);
+      }
+      scene.add(plates);
+
+      // ---- Coques filaires + nœuds du périmètre
+      const shells = [];
+      [[3.0, 1, 0.13], [5.3, 2, 0.07]].forEach(([r, det, op]) => {
+        const ls = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(r, det)),
+          new THREE.LineBasicMaterial({ color: C.base, transparent: true, opacity: op, depthWrite: false }));
+        scene.add(ls); shells.push(ls);
       });
+      const outerVerts = (() => {
+        const g = new THREE.IcosahedronGeometry(5.3, 2), a = g.attributes.position, seen = new Map();
+        for (let i = 0; i < a.count; i++) {
+          const v = new THREE.Vector3().fromBufferAttribute(a, i), key = v.toArray().map(x => x.toFixed(2)).join();
+          if (!seen.has(key)) seen.set(key, v);
+        }
+        return [...seen.values()];
+      })();
+      const nodeGeo = new THREE.BufferGeometry().setFromPoints(outerVerts);
+      const nodes = new THREE.Points(nodeGeo, new THREE.PointsMaterial({ color: C.acc, size: mobile ? 2.5 : 3, sizeAttenuation: false, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
+      shells[1].add(nodes);
+
+      // ---- Anneaux de supervision
+      const rings = [];
+      const ringGeo = new THREE.TorusGeometry(2.1, 0.008, 6, 160);
+      [[0.15, 0.0, C.white], [0.11, 2.1, C.acc], [0.08, 4.2, C.acc2]].forEach(([speed, off, col]) => {
+        const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+        m.userData = { speed, off }; scene.add(m); rings.push(m);
+      });
+      // Anneau équatorial gradué
+      const tickRing = (() => {
+        const pts = [];
+        for (let i = 0; i < 180; i++) {
+          const a = i / 180 * Math.PI * 2, r0 = 6.4, r1 = i % 15 === 0 ? 6.8 : i % 5 === 0 ? 6.6 : 6.5;
+          pts.push(new THREE.Vector3(Math.cos(a) * r0, 0, Math.sin(a) * r0), new THREE.Vector3(Math.cos(a) * r1, 0, Math.sin(a) * r1));
+        }
+        const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: C.acc2, transparent: true, opacity: 0.35, depthWrite: false }));
+        l.rotation.x = 0.18; scene.add(l); return l;
+      })();
+
+      // ---- Marqueurs des 4 expériences + anneau de verrouillage
+      const markers = [], mkPos = [];
+      for (let k = 0; k < 4; k++) {
+        const ang = 0.6 + k * 1.45;
+        const p = new THREE.Vector3(Math.cos(ang) * 4.4, 1.4 - k * 0.95, Math.sin(ang) * 4.4);
+        mkPos.push({ ang, p });
+        const g = new THREE.Group(); g.position.copy(p);
+        const oct = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), new THREE.MeshBasicMaterial({ color: C.base, wireframe: true, transparent: true, opacity: 0.4 }));
+        const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({ color: C.acc, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending }));
+        const lock = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.64, 64, 1, 0, Math.PI * 1.6), new THREE.MeshBasicMaterial({ color: C.acc, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const lock2 = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.81, 4, 1), new THREE.MeshBasicMaterial({ color: C.acc2, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+        g.add(oct, inner, lock, lock2); scene.add(g);
+        markers.push({ g, oct, inner, lock, lock2 });
+      }
+
+      // ---- Flux de données : arcs nœud → cœur + paquets en transit (calculés dans le shader)
+      const streamNodes = [...mkPos.map(m => m.p.clone())];
+      const pool = outerVerts.slice().sort(() => Math.random() - 0.5);
+      for (let i = 0; i < (mobile ? 10 : 18); i++) streamNodes.push(pool[i].clone());
+      const linePts = [], P0 = [], P1 = [], P2 = [], OFF = [], SPD = [], HL = [];
+      streamNodes.forEach((n, ci) => {
+        const end = n.clone().normalize().multiplyScalar(1.6);
+        const mid = n.clone().add(end).multiplyScalar(0.5).add(n.clone().normalize().multiplyScalar(1.2)).add(new THREE.Vector3(0, (Math.random() - 0.5) * 2, 0));
+        const curve = new THREE.QuadraticBezierCurve3(n, mid, end);
+        const sp = curve.getPoints(28);
+        for (let i = 0; i < sp.length - 1; i++) linePts.push(sp[i], sp[i + 1]);
+        const packets = ci < 4 ? 5 : 3;
+        for (let j = 0; j < packets; j++) {
+          P0.push(n.x, n.y, n.z); P1.push(mid.x, mid.y, mid.z); P2.push(end.x, end.y, end.z);
+          OFF.push(j / packets + Math.random() * 0.1); SPD.push(0.12 + Math.random() * 0.12); HL.push(ci < 4 ? ci : -1);
+        }
+      });
+      const streamLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(linePts),
+        new THREE.LineBasicMaterial({ color: C.acc2, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
+      scene.add(streamLines);
+      const pkG = new THREE.BufferGeometry();
+      pkG.setAttribute('position', new THREE.Float32BufferAttribute(P0, 3));
+      pkG.setAttribute('aP1', new THREE.Float32BufferAttribute(P1, 3));
+      pkG.setAttribute('aP2', new THREE.Float32BufferAttribute(P2, 3));
+      pkG.setAttribute('aOff', new THREE.Float32BufferAttribute(OFF, 1));
+      pkG.setAttribute('aSpd', new THREE.Float32BufferAttribute(SPD, 1));
+      pkG.setAttribute('aHL', new THREE.Float32BufferAttribute(HL, 1));
+      const pkU = { ...U, uPR: ptsU.uPR, uActive: { value: -1 } };
+      const packets = new THREE.Points(pkG, new THREE.ShaderMaterial({
+        uniforms: pkU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute vec3 aP1; attribute vec3 aP2; attribute float aOff; attribute float aSpd; attribute float aHL;
+          uniform float uTime; uniform float uPR; uniform float uActive; uniform vec3 uAcc; uniform vec3 uWhite; uniform vec3 uAcc2;
+          varying vec3 vC; varying float vA;
+          void main(){
+            float on = 1.0 - step(0.5, abs(aHL - uActive));
+            float t = fract(aOff + uTime * aSpd * (1.0 + on * 1.5));
+            float it = 1.0 - t;
+            vec3 p = it*it*position + 2.0*it*t*aP1 + t*t*aP2;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_PointSize = clamp((5.0 + on*5.0) * uPR * (10.0 / max(-mv.z, 1.0)), 1.5, 22.0);
+            vA = sin(t * 3.14159) * (0.7 + on*0.6);
+            vC = mix(mix(uAcc2, uAcc, t), uWhite, on*0.4);
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: `
+          varying vec3 vC; varying float vA;
+          void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vC, smoothstep(0.5, 0.0, d) * vA); }`
+      }));
+      scene.add(packets);
+
+      // ---- Grille au sol : horizon de données
+      const gridU = { ...U };
+      const grid = new THREE.Mesh(new THREE.PlaneGeometry(120, 120, 1, 1), new THREE.ShaderMaterial({
+        uniforms: gridU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+        fragmentShader: `
+          uniform float uTime; uniform float uPulse; uniform vec3 uAcc2; uniform vec3 uAcc;
+          varying vec3 vW;
+          float line(vec2 c, float s){ vec2 g = abs(fract(c/s - 0.5) - 0.5) / fwidth(c/s); return 1.0 - min(min(g.x, g.y), 1.0); }
+          void main(){
+            vec2 c = vW.xz; float r = length(c);
+            float g = line(c, 2.0) * 0.6 + line(c, 10.0) * 0.6;
+            float fade = smoothstep(46.0, 6.0, r);
+            float ringW = exp(-pow((r - uPulse * 14.0) * 0.6, 2.0)) * smoothstep(3.0, 0.0, uPulse);
+            float sweep = smoothstep(0.985, 1.0, cos(atan(c.y, c.x) - uTime * 0.35)) * smoothstep(40.0, 4.0, r);
+            vec3 col = uAcc2 * g * 0.5 + uAcc * (ringW * 0.9 + sweep * 0.35);
+            gl_FragColor = vec4(col, (g * 0.35 + ringW + sweep * 0.5) * fade);
+          }`
+      }));
+      grid.rotation.x = -Math.PI / 2; grid.position.y = -6.2;
+      scene.add(grid);
+
+      // ---- Trajectoire caméra : une position-clé par section
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const camExp = (k) => {
+        const a = mkPos[k].ang - 0.55, mp = mkPos[k].p;
+        return { p: V(Math.cos(a) * 7.4, mp.y + 1.0, Math.sin(a) * 7.4), l: mp.clone().multiplyScalar(0.55), s: k % 2 === 0 ? 0.2 : -0.2 };
+      };
+      const KF = [
+        { p: V(0, 0.6, 14.5), l: V(0, 0, 0), s: 0 },
+        { p: V(6.2, 2.4, 9.4), l: V(0, 0.2, 0), s: -0.2 },
+        camExp(0), camExp(1), camExp(2), camExp(3),
+        { p: V(2.6, -4.2, 11.5), l: V(0, -0.4, 0), s: 0 },
+        { p: V(0, 0.4, 11), l: V(0, 0.2, 0), s: 0 }
+      ];
+      const camCurve = new THREE.CatmullRomCurve3(KF.map(k => k.p), false, 'centripetal');
+      const lookCurve = new THREE.CatmullRomCurve3(KF.map(k => k.l), false, 'centripetal');
+
+      // ---- Post-processing : bloom + aberration chromatique + vignette + grain
+      const composer = new EffectComposer(renderer);
+      composer.setPixelRatio(pr);
+      composer.setSize(innerWidth, innerHeight);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), mobile ? 0.6 : 0.72, 0.5, 0.32);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+      const fx = new ShaderPass({
+        uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uCA: { value: 0.0012 }, uPulse: { value: 10 }, uDim: { value: 1 } },
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          uniform sampler2D tDiffuse; uniform float uTime; uniform float uCA; uniform float uPulse; uniform float uDim;
+          varying vec2 vUv;
+          float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+          void main(){
+            vec2 c = vUv - 0.5; float d = length(c);
+            float ca = uCA * (1.0 + exp(-uPulse * 3.0) * 4.0);
+            vec2 o = c * d * ca * 10.0;
+            vec3 col = vec3(texture2D(tDiffuse, vUv + o).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - o).b);
+            col *= mix(0.55, 1.0, smoothstep(0.82, 0.2, d)) * uDim;
+            col += (h(vUv * 1000.0 + fract(uTime) * 100.0) - 0.5) * 0.04;
+            gl_FragColor = vec4(col, 1.0);
+          }`
+      });
+      composer.addPass(fx);
+
+      // ---- Redimensionnement + qualité adaptative
+      const resize = () => {
+        camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+      };
+      addEventListener('resize', resize);
+      let ft = 0, fc = 0, qualityChecks = 0;
+      const adapt = (dt) => {
+        if (qualityChecks > 6) return;
+        ft += dt; fc++;
+        if (fc >= 90) {
+          const avg = ft / fc; ft = 0; fc = 0; qualityChecks++;
+          if (avg > 1 / 45 && pr > 0.75) {
+            pr = Math.max(0.75, pr - 0.25);
+            renderer.setPixelRatio(pr); composer.setPixelRatio(pr); ptsU.uPR.value = pr; resize();
+          }
+        }
+      };
+
+      const raycaster = new THREE.Raycaster();
+      const scanLocal = new THREE.Vector3(), invQ = new THREE.Quaternion();
+      const cp = new THREE.Vector3(), cl = new THREE.Vector3();
+      let smx = 0, smy = 0, shift = 0;
+      const t0 = performance.now();
+      const narrow = () => innerWidth / innerHeight < 0.9;
+
+      return {
+        render(now, dt) {
+          adapt(dt);
+          const u = S.u;
+          const t = reduced ? u * 2 : (now - t0) * 0.001;
+          const pAge = (now - S.pulseAt) / 1000;
+          U.uTime.value = t; U.uPulse.value = pAge; fx.uniforms.uTime.value = t; fx.uniforms.uPulse.value = pAge;
+          smx += (S.mx - smx) * Math.min(dt * 3.5, 1); smy += (S.my - smy) * Math.min(dt * 3.5, 1);
+
+          // caméra : courbe Catmull-Rom, ralentie à chaque section
+          const i = Math.floor(u), f = u - i, e = f * f * (3 - 2 * f);
+          const tt = clamp((i + e) / (N - 1), 0, 1);
+          camCurve.getPoint(tt, cp); lookCurve.getPoint(tt, cl);
+          if (narrow()) cp.sub(cl).multiplyScalar(1.45).add(cl);
+          const par = reduced ? 0 : 1;
+          cp.x += smx * 0.7 * par; cp.y -= smy * 0.5 * par;
+          camera.position.copy(cp); camera.lookAt(cl);
+          // décalage du cadrage pour laisser la place au texte
+          const ia = Math.min(i + 1, N - 1);
+          const sTarget = narrow() ? 0 : KF[i].s + (KF[ia].s - KF[i].s) * e;
+          shift += (sTarget - shift) * Math.min(dt * 6, 1);
+          camera.setViewOffset(innerWidth, innerHeight, shift * innerWidth, 0, innerWidth, innerHeight);
+
+          if (!reduced) {
+            raycaster.setFromCamera({ x: smx, y: -smy }, camera);
+            ptsU.uMouse.value.copy(raycaster.ray.origin).addScaledVector(raycaster.ray.direction, 8);
+          }
+
+          // balayage de supervision continu
+          U.uScanDir.value.set(Math.cos(t * 0.15), Math.sin(t * 0.105), Math.sin(t * 0.195)).normalize();
+          coreU.uAmp.value = 0.22 + Math.sin(t * 0.3) * 0.05;
+          core.rotation.y = t * 0.045;
+          invQ.copy(core.quaternion).invert();
+          coreU.uScanLocal.value.copy(U.uScanDir.value).applyQuaternion(invQ);
+          const flash = Math.exp(-pAge * 2.5);
+          nucleus.material.opacity = 0.45 + Math.sin(t * 1.3) * 0.08 + flash * 0.5;
+          nucleus.scale.setScalar(3.0 + flash * 1.4);
+
+          // plaques
+          const sd = U.uScanDir.value;
+          for (let k = 0; k < plateData.length; k++) {
+            const d = plateData[k];
+            const wave = Math.exp(-Math.pow((d.r - pAge * 9) * 0.9, 2)) * (pAge < 2.6 ? 1 : 0);
+            const r = d.r + Math.sin(t * 0.9 + d.phase) * 0.12 + wave * 0.6;
+            dummy.position.copy(d.dir).multiplyScalar(r);
+            dummy.lookAt(0, 0, 0); dummy.rotation.z += d.rz; dummy.updateMatrix();
+            plates.setMatrixAt(k, dummy.matrix);
+            const prox = Math.max(0, (d.dir.dot(sd) - 0.93) / 0.07);
+            const near = clamp((dummy.position.distanceTo(camera.position) - 2.5) / 5, 0, 1);
+            tmpC.copy(C.base).lerp(C.acc, Math.min(prox * 1.3 + wave, 1)).multiplyScalar((0.55 + prox * 1.6 + wave * 1.8) * near);
+            plates.setColorAt(k, tmpC);
+          }
+          plates.instanceMatrix.needsUpdate = true; plates.instanceColor.needsUpdate = true;
+
+          shells.forEach((s, k) => { s.rotation.y = t * (0.018 + k * 0.012); s.rotation.x = t * 0.008; });
+          tickRing.rotation.y = -t * 0.03;
+          rings.forEach((r) => {
+            r.rotation.x = t * r.userData.speed + r.userData.off;
+            r.rotation.y = t * r.userData.speed * 0.6 + r.userData.off * 1.3;
+            r.material.opacity = 0.35 + Math.sin(t * 0.8 + r.userData.off) * 0.15 + flash * 0.4;
+          });
+
+          // marqueurs : verrouillage sur l'expérience active
+          let act = -1;
+          markers.forEach((m, k) => {
+            const prox = clamp(1 - Math.abs(u - (k + 2)) * 1.4, 0, 1);
+            if (prox > 0.5) act = k;
+            m.oct.rotation.y = t * 0.5; m.oct.rotation.x = t * 0.25;
+            m.oct.material.opacity = 0.18 + prox * 0.7;
+            m.oct.material.color.copy(C.base).lerp(C.acc, prox);
+            m.inner.material.opacity = prox * 0.9;
+            m.inner.rotation.y = -t;
+            const s = 1 + prox * 0.5 + Math.sin(t * 1.6 + k) * 0.05;
+            m.oct.scale.setScalar(s);
+            m.lock.quaternion.copy(camera.quaternion); m.lock2.quaternion.copy(camera.quaternion);
+            m.lock.rotateZ(t * 1.2); m.lock2.rotateZ(-t * 0.6 + Math.PI / 4);
+            const ls = 1.6 - prox * 0.6;
+            m.lock.scale.setScalar(ls); m.lock2.scale.setScalar(ls * 1.05);
+            m.lock.material.opacity = prox * 0.9; m.lock2.material.opacity = prox * 0.6;
+          });
+          pkU.uActive.value = act;
+          streamLines.material.opacity = 0.1 + flash * 0.15;
+
+          fx.uniforms.uDim.value = 1 - clamp(u - 5, 0, 1) * 0.38;
+          composer.render(dt);
+        }
+      };
     }
-    this.scene.add(this.plates);
-    this.dummy = new THREE.Object3D();
-
-    // ---- Wireframe cage shells — the perimeter under continuous watch
-    this.shells = [];
-    [[3.0, 1, 0.15], [5.3, 2, 0.075]].forEach(([r, det, op]) => {
-      const ls = new THREE.LineSegments(
-        new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(r, det)),
-        new THREE.LineBasicMaterial({ color: this.colA, transparent: true, opacity: op })
-      );
-      this.scene.add(ls); this.shells.push(ls);
-    });
-
-    // ---- Supervision rings: thin scanning arcs sweeping continuously over the core
-    this.scanRings = [];
-    const ringGeo = new THREE.TorusGeometry(2.05, 0.01, 8, 128);
-    [[0.15, 0.0], [0.11, 2.1], [0.08, 4.2]].forEach(([speed, off]) => {
-      const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: this.colB, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
-      m.userData.speed = speed; m.userData.off = off;
-      this.scene.add(m); this.scanRings.push(m);
-    });
-
-    // ---- Waypoint markers for the 4 experiences — stable operational nodes
-    this.markers = [];
-    this.mkPos = [];
-    for (let k = 0; k < 4; k++) {
-      const ang = 0.6 + k * 1.45;
-      const mp = new THREE.Vector3(Math.cos(ang) * 4.4, 1.4 - k * 0.95, Math.sin(ang) * 4.4);
-      this.mkPos.push({ ang, p: mp });
-      const mk = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.3, 0),
-        new THREE.MeshBasicMaterial({ color: this.colA, wireframe: true, transparent: true, opacity: 0.4 })
-      );
-      mk.position.copy(mp);
-      this.scene.add(mk); this.markers.push(mk);
-    }
-
-    // ---- Camera keyframes (8 bands -> 9 points)
-    const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const camExp = (k) => {
-      const a = this.mkPos[k].ang - 0.55, mp = this.mkPos[k].p;
-      return { p: V(Math.cos(a) * 7.2, mp.y + 0.9, Math.sin(a) * 7.2), l: mp.clone() };
-    };
-    this.KF = [
-      { p: V(0, 0.8, 15), l: V(0, 0, 0) },
-      { p: V(3.4, 1.7, 10.5), l: V(0, 0.4, 0) },
-      camExp(0), camExp(1), camExp(2), camExp(3),
-      { p: V(1.6, -2.4, 4.8), l: V(0, -0.3, 0) },
-      { p: V(0, -0.3, 3.5), l: V(0, 0, 0) },
-      { p: V(0, 0.1, 2.75), l: V(0, 0, 0) }
-    ];
-
-    this.raycaster = new THREE.Raycaster();
-    this.bands = Array.from(this.rootRef.current.querySelectorAll('[data-band]'));
-    this.hud = {};
-    this.rootRef.current.querySelectorAll('[data-hud]').forEach(el => { this.hud[el.getAttribute('data-hud')] = el; });
-    this.tmpA = new THREE.Color(); this.tmpB = new THREE.Color();
-    this.scanDirW = new THREE.Vector3();
-    this.scanDirLocal = new THREE.Vector3();
-    this.invQ = new THREE.Quaternion();
-  }
-
-  tick(now) {
-    if (this.dead) return;
-    this.raf = requestAnimationFrame((n) => this.tick(n));
-    const THREE = window.THREE;
-
-    const target = Math.min(Math.max(this.scrollY / this.maxScroll, 0), 1);
-    this.sp += (target - this.sp) * 0.07;
-    const p = this.sp;
-    const motion = Math.max(this.props.motionIntensity ?? 1, 0.05);
-    const t = this.reduced ? p * 14 : (now - this.t0) * 0.001 * motion;
-    const parallax = this.reduced ? 0 : 1;
-    this.smx += (this.mx - this.smx) * 0.06;
-    this.smy += (this.my - this.smy) * 0.06;
-
-    // live prop colors
-    this.tmpA.set(this.props.stableColor ?? '#D8D5DE');
-    this.tmpB.set(this.props.alertColor ?? '#FFFFFF');
-
-    // camera along keyframes — reveals content as points of interest, no threat escalation
-    const N = 8, u = Math.min(p * N, N - 0.0001);
-    const i = Math.floor(u), f = u - i, e = f * f * (3 - 2 * f);
-    const cp = this.KF[i].p.clone().lerp(this.KF[i + 1].p, e);
-    const cl = this.KF[i].l.clone().lerp(this.KF[i + 1].l, e);
-    cp.x += this.smx * 0.65 * parallax;
-    cp.y -= this.smy * 0.45 * parallax;
-    this.camera.position.copy(cp);
-    this.camera.lookAt(cl);
-
-    // mouse world point for particle repulsion
-    if (!this.reduced) {
-      this.raycaster.setFromCamera({ x: this.smx, y: -this.smy }, this.camera);
-      this.uPts.uMouse.value.copy(this.raycaster.ray.origin).addScaledVector(this.raycaster.ray.direction, 8);
-    }
-
-    // continuous supervision scan direction — cycles independent of scroll narrative
-    this.scanDirW.set(Math.cos(t * 0.15), Math.sin(t * 0.15 * 0.7), Math.sin(t * 0.15 * 1.3)).normalize();
-
-    // uniforms
-    this.uCore.uTime.value = t;
-    this.uCore.uAmp.value = (0.22 + Math.sin(t * 0.3) * 0.05) * motion;
-    this.uCore.uColA.value.copy(this.tmpA); this.uCore.uColB.value.copy(this.tmpB);
-    this.core.rotation.y = t * 0.045;
-    this.invQ.copy(this.core.quaternion).invert();
-    this.scanDirLocal.copy(this.scanDirW).applyQuaternion(this.invQ);
-    this.uCore.uScanDir.value.copy(this.scanDirLocal);
-
-    this.uPts.uTime.value = t;
-    this.uPts.uColA.value.copy(this.tmpA); this.uPts.uColB.value.copy(this.tmpB);
-    this.uPts.uScanDir.value.copy(this.scanDirW);
-
-    // hardening plates: steady breathing, no scatter, occasional amber flash from scan proximity
-    let maxProx = 0;
-    for (let k = 0; k < this.plateData.length; k++) {
-      const d = this.plateData[k];
-      const r = d.r + Math.sin(t * 0.9 + d.phase) * 0.12;
-      this.dummy.position.copy(d.dir).multiplyScalar(r);
-      this.dummy.lookAt(0, 0, 0);
-      this.dummy.rotation.z += d.rz;
-      this.dummy.updateMatrix();
-      this.plates.setMatrixAt(k, this.dummy.matrix);
-      const align = d.dir.dot(this.scanDirW);
-      const prox = Math.max(0, (align - 0.94) / 0.06);
-      if (prox > maxProx) maxProx = prox;
-    }
-    this.plates.instanceMatrix.needsUpdate = true;
-    this.plates.material.color.copy(this.tmpA).lerp(this.tmpB, Math.min(maxProx * 1.4, 0.6));
-    this.plates.material.opacity = 0.12 + maxProx * 0.15;
-
-    this.shells.forEach((s, k) => {
-      s.rotation.y = t * (0.018 + k * 0.012); s.rotation.x = t * 0.008;
-      s.material.color.copy(this.tmpA);
-    });
-
-    // scan rings sweep continuously
-    this.scanRings.forEach((r) => {
-      r.rotation.x = t * r.userData.speed + r.userData.off;
-      r.rotation.y = t * r.userData.speed * 0.6 + r.userData.off * 1.3;
-      r.material.color.copy(this.tmpB);
-      r.material.opacity = 0.32 + Math.sin(t * 0.8 + r.userData.off) * 0.14;
-    });
-
-    // markers pulse near their band — stable operational waypoints
-    this.markers.forEach((mk, k) => {
-      mk.rotation.y = t * 0.5; mk.rotation.x = t * 0.25;
-      const prox = Math.min(Math.max(1 - Math.abs(u - (k + 2.5)) * 1.2, 0), 1);
-      mk.material.opacity = 0.14 + prox * 0.7;
-      mk.material.color.copy(this.tmpA).lerp(this.tmpB, prox * 0.3);
-      const s = 1 + prox * 0.45 + Math.sin(t * 1.6 + k) * 0.05;
-      mk.scale.set(s, s, s);
-    });
-
-    // overlay bands
-    for (let k = 0; k < this.bands.length; k++) {
-      const c = k + 0.5;
-      let d;
-      if (k === 0) d = Math.max(u - c, 0); // hero stays fully visible from scroll top through its segment's center
-      else if (k === this.bands.length - 1) d = Math.max(c - u, 0); // final band holds visible through to page bottom
-      else d = Math.abs(u - c);
-      let v = Math.min(Math.max(1 - d * 1.9, 0), 1); v = v * v * (3 - 2 * v);
-      const el = this.bands[k];
-      el.style.opacity = v.toFixed(3);
-      el.style.visibility = v < 0.01 ? 'hidden' : 'visible';
-      el.style.transform = 'translateY(' + ((1 - v) * 36 * (u < c ? 1 : -1)).toFixed(1) + 'px)';
-    }
-
-    // HUD — continuous supervision status, not a two-mode narrative
-    if (this.hud.bar) this.hud.bar.style.width = (p * 100).toFixed(1) + '%';
-    if (this.hud.phase) {
-      const pulse = Math.pow(Math.sin(t * 0.6) * 0.5 + 0.5, 6);
-      const alert = pulse > 0.5;
-      const txt = alert ? 'ANOMALIE DÉTECTÉE → REMÉDIATION' : 'SYSTÈME STABLE';
-      if (this.hud.phase.textContent !== txt) this.hud.phase.textContent = txt;
-      this.hud.phase.style.color = alert ? '#' + this.tmpB.getHexString() : '#' + this.tmpA.getHexString();
-    }
-    if (this.hud.hint) this.hud.hint.style.opacity = p > 0.03 ? 0 : 1;
-
-    this.renderer.render(this.scene, this.camera);
-  }
-}
-</script>
+  </script>
 </body>
 
 </html>

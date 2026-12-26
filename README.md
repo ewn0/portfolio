@@ -17,18 +17,23 @@ Bienvenue sur le dépôt de mon portfolio professionnel en cybersécurité et s�
 
 ## 🛠️ Architecture Technique & Fonctionnalités
 
-Le portfolio est optimisé pour être à la fois léger et visuellement immersif :
+Le portfolio est un fichier HTML unique, sans framework ni étape de build :
 
-* **Moteur 3D (Three.js) :** 
-  * Un **cœur de cloud organique** en morphing constant calculé par des shaders de bruit Simplex en GLSL (Vertex & Fragment Shaders).
-  * Un **champ de particules ambiantes** simulant des flux de télémétrie réseau, qui réagit dynamiquement au déplacement du curseur.
-  * Des **plaques de durcissement (Hardening Plates)** et des **anneaux de supervision** simulant un balayage continu et réagissant aux événements de sécurité du tableau de bord.
-* **Système de navigation fluide :**
-  * Contrôle fluide de la caméra le long d'une courbe de positions clés (Keyframes) selon la progression du défilement.
-  * **Scroll Snapping natif :** Alignement automatique et fluide du défilement sur les centres d'intérêt des 8 sections clés, évitant les coupures visuelles.
-  * **Optimisation de la fluidité :** Suppression des requêtes de mise en page forcées (*layout thrashing*) via l'écouteur de défilement passif et la mise en cache des dimensions.
-* **Intégration de formulaires :**
-  * Formulaire de contact sécurisé connecté à l'API **Web3Forms** (clé d'accès anonymisée).
+* **Moteur 3D (Three.js r160, modules ES) :**
+  * Un **cœur de cloud organique** en morphing constant (bruit Simplex en GLSL), avec halo et liseré iridescent.
+  * Un **champ de particules** de télémétrie qui réagit au curseur et aux **ondes de scan** (déclenchées au changement de section, au clic, et périodiquement).
+  * **Flux de données** : arcs nœud → cœur parcourus par des paquets calculés dans le shader, accélérés sur l'expérience active.
+  * **Plaques de durcissement**, **anneaux de supervision**, coques filaires, marqueurs d'expérience avec anneau de verrouillage, grille d'horizon.
+  * **Post-processing** : bloom, aberration chromatique, vignette et grain.
+* **Navigation :**
+  * Une section par écran avec **scroll snapping** ; caméra sur une courbe Catmull-Rom, cadrage décalé pour laisser la place au texte.
+  * **Indicateur de scroll** explicite sur l'accueil, bouton « Suivant » sur chaque section, navigation latérale cliquable, compteur de section.
+  * Textes « décryptés » à l'apparition, journal SOC en direct et statut stable → anomalie → remédiation dans le HUD.
+* **Performances & accessibilité :**
+  * Plus de React / Babel au runtime (≈ 3 Mo économisés) : JavaScript natif.
+  * Qualité adaptative (résolution réduite si le framerate chute), particules allégées sur mobile.
+  * Respect de `prefers-reduced-motion` ; le contenu reste utilisable si WebGL est indisponible.
+* **Formulaire de contact** connecté à l'API **Web3Forms** (clé d'accès publique).
 
 ---
 
@@ -36,8 +41,7 @@ Le portfolio est optimisé pour être à la fois léger et visuellement immersif
 
 ```
 portfolio/
-├── index.html       # Structure HTML, styles CSS et logique du composant React / Three.js
-├── support.js       # Runtime léger d'interprétation des composants (dc-runtime)
+├── index.html       # Page complète : HTML, CSS, UI et scène Three.js
 ├── README.md        # Présentation et documentation du projet
 ├── LICENSE          # Licence d'utilisation MIT
 └── .gitignore       # Fichiers exclus du versionnement
@@ -54,7 +58,7 @@ cd portfolio
 ```
 
 ### 2. Lancer un serveur local
-Pour que Three.js charge correctement tous les scripts et s'affiche sans restriction CORS, lancez un serveur HTTP local dans le dossier :
+Pour éviter les restrictions des navigateurs sur `file://`, lancez un serveur HTTP local dans le dossier :
 
 * **Avec Python (Recommandé) :**
   ```bash
