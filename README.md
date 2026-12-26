@@ -3,7 +3,7 @@
 Bienvenue sur le dépôt de mon portfolio professionnel en cybersécurité et sécurité cloud. Ce site présente mon parcours, mes compétences et mes expériences dans le domaine des opérations de sécurité (SecOps) et du durcissement d'infrastructures.
 
 > [!NOTE]  
-> Le site est conçu comme une interface interactive inspirée d'un tableau de bord de supervision SOC (Security Operations Center), représentant un cloud vivant sous surveillance continue.
+> Le site met en scène un objet en verre réfractif qui se déforme et se déplace au fil des sections, sur une mise en page éditoriale sobre.
 
 ---
 
@@ -17,22 +17,21 @@ Bienvenue sur le dépôt de mon portfolio professionnel en cybersécurité et s�
 
 ## 🛠️ Architecture Technique & Fonctionnalités
 
-Le portfolio est un fichier HTML unique, sans framework ni étape de build :
+Le portfolio est un fichier HTML unique, sans framework ni étape de build. Le style est volontairement sobre (fond papier, typographie éditoriale) ; la technique est concentrée dans un seul objet 3D.
 
-* **Moteur 3D (Three.js r160, modules ES) :**
-  * Un **cœur de cloud organique** en morphing constant (bruit Simplex en GLSL), avec halo et liseré iridescent.
-  * Un **champ de particules** de télémétrie qui réagit au curseur et aux **ondes de scan** (déclenchées au changement de section, au clic, et périodiquement).
-  * **Flux de données** : arcs nœud → cœur parcourus par des paquets calculés dans le shader, accélérés sur l'expérience active.
-  * **Plaques de durcissement**, **anneaux de supervision**, coques filaires, marqueurs d'expérience avec anneau de verrouillage, grille d'horizon.
-  * **Post-processing** : bloom, aberration chromatique, vignette et grain.
+* **Objet en verre (Three.js r169) :**
+  * `MeshPhysicalMaterial` en transmission : réfraction réelle, **dispersion chromatique** et légère iridescence, éclairé par un environnement studio procédural (aucune image HDR à charger).
+  * Déformation continue par bruit Simplex **dans le vertex shader** (injection `onBeforeCompile`), avec normales recalculées par différences finies : aucune géométrie recalculée côté CPU.
+  * Chaque section a sa « pose » (position, échelle, forme, torsion), interpolée au scroll. Le verre réagit au curseur et vibre au clic.
+  * Derrière l'objet, le numéro de section et une grille millimétrée sont tordus par la réfraction.
 * **Navigation :**
-  * Une section par écran avec **scroll snapping** ; caméra sur une courbe Catmull-Rom, cadrage décalé pour laisser la place au texte.
-  * **Indicateur de scroll** explicite sur l'accueil, bouton « Suivant » sur chaque section, navigation latérale cliquable, compteur de section.
-  * Textes « décryptés » à l'apparition, journal SOC en direct et statut stable → anomalie → remédiation dans le HUD.
+  * Une section par écran avec **scroll snapping**, menu en haut, compteur et barre de progression.
+  * Indicateur « Faites défiler » sur l'accueil, puis bouton « Suivant — … » sur chaque section.
+  * Titres révélés ligne par ligne au changement de section.
 * **Performances & accessibilité :**
-  * Plus de React / Babel au runtime (≈ 3 Mo économisés) : JavaScript natif.
-  * Qualité adaptative (résolution réduite si le framerate chute), particules allégées sur mobile.
-  * Respect de `prefers-reduced-motion` ; le contenu reste utilisable si WebGL est indisponible.
+  * JavaScript natif, aucune dépendance hormis Three.js (CDN).
+  * Qualité adaptative (résolution réduite si le framerate chute), géométrie et dispersion allégées sur mobile.
+  * Respect de `prefers-reduced-motion` ; grille CSS de repli si WebGL est indisponible.
 * **Formulaire de contact** connecté à l'API **Web3Forms** (clé d'accès publique).
 
 ---
