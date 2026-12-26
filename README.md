@@ -3,7 +3,7 @@
 Bienvenue sur le dépôt de mon portfolio professionnel en cybersécurité et sécurité cloud. Ce site présente mon parcours, mes compétences et mes expériences dans le domaine des opérations de sécurité (SecOps) et du durcissement d'infrastructures.
 
 > [!NOTE]  
-> Le site est conçu comme une interface interactive inspirée d'un tableau de bord de supervision SOC (Security Operations Center), représentant un cloud vivant sous surveillance continue.
+> Le site met en scène un objet en verre réfractif qui se déforme et se déplace au fil des sections, sur une mise en page éditoriale sobre.
 
 ---
 
